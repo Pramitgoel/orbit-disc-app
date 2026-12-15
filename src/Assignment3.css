@@ -1,0 +1,521 @@
+.assignment3-page {
+  --assignment-purple: #34204d;
+  --assignment-gray: #756d7b;
+  --assignment-cream: #faf8f4;
+  --assignment-border: #e7e1e8;
+  --assignment-light-purple: #e8e1f8;
+  --assignment-pink: #ef9b85;
+  --assignment-green: #4d6b5d;
+
+  min-height: 100vh;
+  overflow: visible;
+  color: var(--assignment-purple);
+  background: var(--assignment-cream);
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.assignment3-page .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 24px clamp(24px, 7vw, 110px);
+  border-bottom: 1px solid var(--assignment-border);
+  background: var(--assignment-cream);
+}
+
+.assignment3-page .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--assignment-purple);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.055em;
+  text-decoration: none;
+}
+
+.assignment3-page .brand-mark {
+  position: relative;
+  display: inline-block;
+  width: 25px;
+  height: 25px;
+  border: 2px solid var(--assignment-pink);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+
+.assignment3-page .brand-mark::before {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 29px;
+  height: 9px;
+  border: 2px solid var(--assignment-pink);
+  border-radius: 50%;
+  content: '';
+  transform: translateY(-50%);
+}
+
+.assignment3-page .brand-mark::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--assignment-pink);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.assignment3-page .main-nav,
+.assignment3-page .site-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.assignment3-page .main-nav a,
+.assignment3-page .site-footer a {
+  color: var(--assignment-purple);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.assignment3-page .main-nav a {
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+.assignment3-page .main-nav a:hover,
+.assignment3-page .main-nav a.active {
+  color: var(--assignment-purple);
+  background: var(--assignment-light-purple);
+  font-weight: 700;
+}
+
+.assignment3-page .landing-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  max-width: 1440px;
+  min-height: 455px;
+  margin: 0 auto;
+  padding: 72px clamp(24px, 8.35vw, 120px) 74px;
+}
+
+.assignment3-page .landing-copy {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  padding: 0 0 8px;
+}
+
+.assignment3-page .eyebrow {
+  margin: 0 0 15px;
+  color: var(--assignment-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.assignment3-page h1,
+.assignment3-page h2,
+.assignment3-page h3,
+.assignment3-page p {
+  margin-top: 0;
+}
+
+.assignment3-page h1,
+.assignment3-page h2 {
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+
+.assignment3-page h1 {
+  max-width: none;
+  margin-bottom: 20px;
+  color: var(--assignment-purple);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 500;
+}
+
+.assignment3-page h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.assignment3-page .hero-copy {
+  max-width: 440px;
+  margin: 0;
+  color: var(--assignment-gray);
+  font-size: 15px;
+}
+
+.assignment3-page .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 12px 19px;
+  border-radius: 999px;
+  color: var(--assignment-cream);
+  background: var(--assignment-purple);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.assignment3-page .micro-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 0;
+  color: var(--assignment-gray);
+  font-size: 11px;
+}
+
+.assignment3-page .micro-copy span,
+.assignment3-page .orbit-note span {
+  color: var(--assignment-pink);
+  font-size: 19px;
+}
+
+.assignment3-page .orbit-cards {
+  position: relative;
+  min-height: 320px;
+  top: auto;
+  right: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+}
+
+.assignment3-page .orbit-ring {
+  position: absolute;
+  border: 1px solid #e5e0dc;
+  border-radius: 50%;
+}
+
+.assignment3-page .orbit-ring-one {
+  top: 4%;
+  right: 1%;
+  width: 90%;
+  height: 70%;
+  transform: rotate(-18deg);
+}
+
+.assignment3-page .orbit-ring-two {
+  top: 20%;
+  right: 10%;
+  width: 75%;
+  height: 65%;
+  transform: rotate(22deg);
+}
+
+.assignment3-page .orbit-photo {
+  position: absolute;
+  z-index: 4;
+  width: 94px;
+  height: 94px;
+  object-fit: cover;
+  border: 6px solid var(--assignment-cream);
+  border-radius: 50%;
+  box-shadow: 0 10px 22px #34204d24;
+  filter: saturate(.75);
+}
+
+.assignment3-page .orbit-photo-one {
+  top: 7%;
+  right: 1%;
+  transform: rotate(7deg);
+}
+
+.assignment3-page .orbit-photo-two {
+  bottom: 4%;
+  left: 8%;
+  transform: rotate(-8deg);
+}
+
+.assignment3-page .orbit-card {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  width: 230px;
+  height: 188px;
+  min-height: 0;
+  padding: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 18px 32px #34204d18;
+}
+
+.assignment3-page .orbit-card-one {
+  top: 22px;
+  left: 12%;
+  background: linear-gradient(135deg, #eadcf7, #ef9b85);
+  transform: rotate(-8deg);
+}
+
+.assignment3-page .orbit-card-two {
+  top: 120px;
+  right: 9%;
+  background: linear-gradient(135deg, #dcebdc, #b6d4ba);
+  transform: rotate(8deg);
+}
+
+.assignment3-page .orbit-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 92px;
+  padding: 14px 16px;
+}
+
+.assignment3-page .orbit-card-top small {
+  color: #34204d9c;
+  font-size: 8px;
+  letter-spacing: .05em;
+}
+
+.assignment3-page .orbit-card-top strong {
+  color: #34204d70;
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -.08em;
+}
+
+.assignment3-page .orbit-card-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0;
+  padding: 14px 16px;
+  background: #faf8f4e8;
+}
+
+.assignment3-page .orbit-card-info b {
+  font-size: 16px;
+  letter-spacing: -.03em;
+}
+
+.assignment3-page .orbit-card-info span {
+  color: var(--assignment-gray);
+  font-size: 9px;
+}
+
+.assignment3-page .orbit-card-info div {
+  display: flex;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.assignment3-page .orbit-card-info i {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--assignment-purple);
+  background: var(--assignment-light-purple);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.assignment3-page .assignment3-profile-card {
+  z-index: 3;
+}
+
+.assignment3-page .assignment3-save {
+  position: absolute;
+  z-index: 5;
+  top: 13px;
+  right: 13px;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--assignment-purple);
+  background: var(--assignment-cream);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.assignment3-page .assignment3-save.saved {
+  color: var(--assignment-cream);
+  background: var(--assignment-pink);
+}
+
+.assignment3-page .orbit-star {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 12%;
+  color: var(--assignment-pink);
+  font-size: 70px;
+  line-height: 1;
+}
+
+.assignment3-page .orbit-note {
+  position: absolute;
+  z-index: 3;
+  right: 7%;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  color: var(--assignment-cream);
+  background: var(--assignment-purple);
+  box-shadow: 0 10px 18px #34204d20;
+  font-size: 10px;
+}
+
+.assignment3-page .steps {
+  padding: 58px clamp(24px, 8.35vw, 120px) 68px;
+  background: #e8e1f8;
+}
+
+.assignment3-page .steps h2 {
+  max-width: 520px;
+  margin-bottom: 8px;
+  color: var(--assignment-purple);
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 600;
+}
+
+.assignment3-page .step-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 1200px;
+  margin: 32px auto 0;
+}
+
+.assignment3-page .step-grid article {
+  min-height: 190px;
+  padding: 24px;
+  border: 1px solid #ffffffa8;
+  border-radius: 16px;
+  background: #faf8f47a;
+  box-shadow: 0 8px 20px #34204d0a;
+}
+
+.assignment3-page .step-grid article > span {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--assignment-purple);
+  background: var(--assignment-cream);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.assignment3-page .step-grid h3 {
+  margin: 30px 0 10px;
+  color: var(--assignment-purple);
+  font-size: 20px;
+  letter-spacing: -.03em;
+}
+
+.assignment3-page .step-grid p {
+  max-width: 270px;
+  margin-bottom: 0;
+  color: var(--assignment-gray);
+  font-size: 13px;
+}
+
+.assignment3-page .site-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  gap: 30px;
+  width: auto;
+  margin: 0;
+  padding: 40px clamp(24px, 7vw, 110px);
+  border-top: 1px solid var(--assignment-border);
+  background: var(--assignment-cream);
+}
+
+.assignment3-page .footer-brand {
+  font-size: 20px;
+}
+
+.assignment3-page .site-footer p {
+  margin: 7px 0 0;
+  color: var(--assignment-gray);
+  font-size: 12px;
+}
+
+.assignment3-page .site-footer > p {
+  text-align: center;
+}
+
+.assignment3-page .site-footer nav {
+  justify-content: end;
+}
+
+@media (max-width: 820px) {
+  .assignment3-page .landing-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .assignment3-page .orbit-cards {
+    min-height: 330px;
+  }
+
+  .assignment3-page .site-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .assignment3-page .site-footer > p,
+  .assignment3-page .site-footer nav {
+    justify-content: start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .assignment3-page .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .assignment3-page .main-nav {
+    gap: 14px;
+  }
+
+  .assignment3-page .step-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assignment3-page .orbit-card {
+    width: 190px;
+  }
+
+  .assignment3-page .orbit-card-two {
+    right: 0;
+  }
+
+  .assignment3-page .orbit-photo {
+    width: 74px;
+    height: 74px;
+  }
+
+  .assignment3-page .orbit-photo-one {
+    top: 12%;
+    right: -4px;
+  }
+
+  .assignment3-page .orbit-photo-two {
+    bottom: 6%;
+    left: -2px;
+  }
+}

@@ -1,0 +1,630 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import Assignment3Page from './Assignment3'
+
+const API_URL = 'https://disc-assignment-5-users-api-iyct.onrender.com/api/users'
+
+const fallbackPeople = [
+  { id: 'sample-1', firstName: 'Maya', lastName: 'Chen', major: 'Economics + Data Science', graduationYear: '2029', bio: 'Always up for a lakefill walk, a new café, or a playlist swap.', profilePicture: '', email: 'maya@example.com', availability: 'Free after class', interests: ['Coffee', 'Music', 'Tech'] },
+  { id: 'sample-2', firstName: 'Alex', lastName: 'Morgan', major: 'Environmental Science', graduationYear: '2028', bio: 'Looking for people to explore Evanston with and trade favorite study spots.', profilePicture: '', email: 'alex@example.com', availability: 'Weekends', interests: ['Travel', 'Food', 'Academics'] },
+  { id: 'sample-3', firstName: 'Jordan', lastName: 'Lee', major: 'Computer Science', graduationYear: '2027', bio: 'Building side projects. Looking for a gym buddy and good coffee.', profilePicture: '', email: 'jordan@example.com', availability: 'Evenings', interests: ['Tech', 'Fitness', 'Coffee'] },
+  { id: 'sample-4', firstName: 'Nora', lastName: 'Patel', major: 'Psychology', graduationYear: '2028', bio: 'I like playlists with a strong narrative arc, pickup volleyball, and bakeries.', profilePicture: '', email: 'nora@example.com', availability: 'Free after class', interests: ['Music', 'Fitness', 'Food'] },
+  { id: 'sample-5', firstName: 'Sam', lastName: 'Rivera', major: 'Journalism', graduationYear: '2026', bio: 'Student journalist, museum person, and always down for a low-key study break.', profilePicture: '', email: 'sam@example.com', availability: 'Mornings', interests: ['Academics', 'Travel', 'Coffee'] },
+  { id: 'sample-6', firstName: 'Priya', lastName: 'Shah', major: 'Human Development', graduationYear: '2027', bio: 'Finding the best walks around campus and making overly specific recommendations.', profilePicture: '', email: 'priya@example.com', availability: 'Weekends', interests: ['Food', 'Travel', 'Music'] },
+]
+
+const interestOptions = ['All', 'Music', 'Food', 'Fitness', 'Tech', 'Travel', 'Academics']
+
+const emptyProfile = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  bio: '',
+  major: '',
+  graduationYear: '',
+}
+
+function initialsFor(person) {
+  return `${person.firstName?.[0] ?? ''}${person.lastName?.[0] ?? ''}`
+}
+
+function profileInterests(person) {
+  return person.interests || ['Coffee', 'Tech', 'Academics']
+}
+
+function NavBar({ savedCount }) {
+  return (
+    <header className="site-header">
+      <Link className="brand" to="/">
+        <span>Orbit</span><span className="brand-mark" aria-hidden="true" />
+      </Link>
+      <nav className="main-nav" aria-label="Primary navigation">
+        <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
+        <NavLink to="/discover" className={({ isActive }) => isActive ? 'active' : ''}>Discover</NavLink>
+      </nav>
+    </header>
+  )
+}
+
+function PersonCard({ person, saved, onToggleSave }) {
+  const initials = initialsFor(person)
+  const interests = profileInterests(person)
+  return (
+    <article className="person-card">
+      <div className="card-cover">
+        <span className="class-pill">Class of {person.graduationYear}</span>
+        <span className="cover-initials">{initials}</span>
+        <button className={`save-button ${saved ? 'is-saved' : ''}`} onClick={() => onToggleSave(person.id)} aria-label={saved ? 'Remove from saved' : 'Save profile'}>
+          {saved ? '▣' : '▱'}
+        </button>
+        <span className="availability"><i />{person.availability || 'Free after class'}</span>
+      </div>
+      <div className="person-card-body">
+        <div className="person-name-row">
+          <h3>{person.firstName} {person.lastName}</h3>
+        </div>
+        <p className="person-major">{person.major || 'Northwestern student'}</p>
+        <p className="person-bio">{person.bio || 'Still figuring out what to put here — say hi anyway.'}</p>
+        <div className="interest-tags">{interests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}</div>
+        <Link className="text-link" to={`/people/${person.id}`}>View profile <span>↗</span></Link>
+      </div>
+    </article>
+  )
+}
+
+function LoadingState() {
+  return <div className="loading-state"><span className="spinner" />Waking up the Orbit server…</div>
+}
+
+function ProfileForm({ oldPerson, buttonText, onFinished }) {
+  const [formValues, setFormValues] = useState(() => {
+    if (oldPerson) {
+      return {
+        firstName: oldPerson.firstName || '',
+        lastName: oldPerson.lastName || '',
+        email: oldPerson.email || '',
+        bio: oldPerson.bio || '',
+        major: oldPerson.major || '',
+        graduationYear: oldPerson.graduationYear || '',
+      }
+    }
+
+    return emptyProfile
+  })
+  const [profileImage, setProfileImage] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+
+  function handleInputChange(event) {
+    const fieldName = event.target.name
+    const fieldValue = event.target.value
+
+    setFormValues({
+      ...formValues,
+      [fieldName]: fieldValue,
+    })
+  }
+
+  function handleImageChange(event) {
+    const selectedFile = event.target.files[0]
+    setProfileImage(selectedFile || null)
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+
+    if (!profileImage) {
+      setFormError('Please choose a profile image before saving.')
+      return
+    }
+
+    setSaving(true)
+    setFormError('')
+
+    const formBody = new FormData()
+    formBody.append('firstName', formValues.firstName)
+    formBody.append('lastName', formValues.lastName)
+    formBody.append('email', formValues.email)
+    formBody.append('bio', formValues.bio)
+    formBody.append('major', formValues.major)
+    formBody.append('graduationYear', formValues.graduationYear)
+
+    if (profileImage) {
+      formBody.append('image', profileImage)
+    }
+
+    const address = oldPerson
+      ? `${API_URL}/${oldPerson.id}`
+      : API_URL
+    const requestMethod = oldPerson ? 'PUT' : 'POST'
+
+    try {
+      const response = await fetch(address, {
+        method: requestMethod,
+        body: formBody,
+      })
+
+      if (!response.ok) {
+        throw new Error(`The profile request returned ${response.status}.`)
+      }
+
+      const savedPerson = await response.json()
+      onFinished(savedPerson)
+    } catch (requestError) {
+      setFormError(requestError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="profile-form" onSubmit={handleSubmit}>
+      <div className="form-grid">
+        <label>
+          First name
+          <input name="firstName" value={formValues.firstName} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Last name
+          <input name="lastName" value={formValues.lastName} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" value={formValues.email} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Major
+          <input name="major" value={formValues.major} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Graduation year
+          <input name="graduationYear" value={formValues.graduationYear} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Profile image
+          <input type="file" name="image" accept="image/*" onChange={handleImageChange} required />
+        </label>
+      </div>
+
+      <label className="wide-form-field">
+        A little about you
+        <textarea name="bio" value={formValues.bio} onChange={handleInputChange} rows="5" required />
+      </label>
+
+      {formError && <p className="form-error">{formError}</p>}
+
+      <button className="button-link" type="submit" disabled={saving}>
+        {saving ? 'Saving profile…' : buttonText}
+      </button>
+    </form>
+  )
+}
+
+function CreateProfilePage({ onPersonCreated }) {
+  const navigate = useNavigate()
+
+  function finishCreating(person) {
+    onPersonCreated(person)
+    navigate(`/people/${person.id}`)
+  }
+
+  return (
+    <main className="form-page page-width">
+      <div className="eyebrow">Add yourself to the orbit</div>
+      <h1>Create your profile.</h1>
+      <p className="page-intro">Share a few details so other Wildcats know what you are into.</p>
+      <ProfileForm buttonText="Create profile" onFinished={finishCreating} />
+    </main>
+  )
+}
+
+function EditProfilePage({ people, onPersonUpdated }) {
+  const { id } = useParams()
+  const [person, setPerson] = useState(null)
+  const [loadingProfile, setLoadingProfile] = useState(true)
+  const [profileError, setProfileError] = useState('')
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    async function loadPersonForEditing() {
+      try {
+        const response = await fetch(`${API_URL}/${id}`)
+        if (!response.ok) throw new Error(`The profile returned ${response.status}.`)
+        const apiPerson = await response.json()
+        setPerson(apiPerson)
+      } catch (requestError) {
+        const personFromDirectory = people.find((item) => String(item.id) === String(id))
+        if (personFromDirectory) {
+          setPerson(personFromDirectory)
+        } else {
+          setProfileError(requestError.message)
+        }
+      } finally {
+        setLoadingProfile(false)
+      }
+    }
+
+    loadPersonForEditing()
+  }, [id, people])
+
+  function finishEditing(updatedPerson) {
+    onPersonUpdated(updatedPerson)
+    navigate(`/people/${updatedPerson.id}`)
+  }
+
+  if (loadingProfile) return <main className="form-page page-width"><LoadingState /></main>
+  if (profileError) return <main className="form-page page-width"><div className="message-card"><strong>Could not load this profile.</strong><p>{profileError}</p></div></main>
+
+  return (
+    <main className="form-page page-width">
+      <div className="eyebrow">Update your orbit profile</div>
+      <h1>Edit {person.firstName}&apos;s profile.</h1>
+      <ProfileForm oldPerson={person} buttonText="Save changes" onFinished={finishEditing} />
+    </main>
+  )
+}
+
+function DiscoverPage({ people, loading, error, savedIds, onToggleSave }) {
+  const [query, setQuery] = useState('')
+  const [major, setMajor] = useState('all')
+  const [interest, setInterest] = useState('All')
+  const filteredPeople = useMemo(() => people.filter((person) => {
+    const searchText = `${person.firstName} ${person.lastName} ${person.major} ${person.bio}`.toLowerCase()
+    return searchText.includes(query.toLowerCase()) && (major === 'all' || person.major === major) && (interest === 'All' || profileInterests(person).includes(interest))
+  }), [people, query, major, interest])
+  const majors = [...new Set(people.map((person) => person.major).filter(Boolean))]
+
+  return (
+    <main>
+      <section className="directory-section page-width">
+        <div className="eyebrow">A campus full of possibilities</div>
+        <h1 className="directory-title">People worth meeting.</h1>
+        <p className="directory-subtitle">A shared interest is a pretty good place to start looking for people.</p>
+        <Link className="button-link create-profile-link" to="/create">Create a profile</Link>
+        <div className="filters">
+          <label className="search-box"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, interest, or activity..." /></label>
+          <div className="interest-filter">{interestOptions.map((item) => <button key={item} className={interest === item ? 'selected' : ''} onClick={() => setInterest(item)}>{item}</button>)}</div>
+          <div className="select-row">
+            <select value={major} onChange={(event) => setMajor(event.target.value)} aria-label="Filter by major">
+              <option value="all">Major</option>
+              {majors.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <select aria-label="Filter by graduation year">
+              <option>Graduation year</option>
+            </select>
+            <select aria-label="Filter by availability">
+              <option>Availability</option>
+            </select>
+          </div>
+        </div>
+        {loading ? <LoadingState /> : null}
+        {!loading && error && <div className="message-card"><strong>The directory could not be loaded.</strong><p>{error}</p></div>}
+        {!loading && <>
+          <div className="results-label">{filteredPeople.length} people to get to know</div>
+          <div className="people-grid">
+            {filteredPeople.map((person) => (
+              <PersonCard
+                key={person.id}
+                person={person}
+                saved={savedIds.includes(person.id)}
+                onToggleSave={onToggleSave}
+              />
+            ))}
+          </div>
+        </>}
+        {!loading && filteredPeople.length === 0 && <div className="empty-state"><span>◌</span><h3>No one in that orbit yet.</h3><p>Try a different search or major.</p></div>}
+      </section>
+    </main>
+  )
+}
+
+function LandingPage() {
+  return (
+    <main className="landing-page">
+      <section className="landing-copy">
+        <p className="eyebrow">Northwestern · DISC</p>
+        <h1>Your campus is bigger than your <em>circle.</em></h1>
+        <p>Your next connection could be closer than you think.</p>
+        <Link className="button-link landing-button" to="/discover">Find your people</Link>
+        <div className="landing-note">
+          <span>✳</span> Same campus. New connections. All Wildcats welcome.
+        </div>
+      </section>
+
+      <div className="orbit-cards" aria-label="Example Orbit profile cards">
+        <img className="orbit-photo orbit-photo-one" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=80" alt="A group of college students spending time together in a library" />
+        <img className="orbit-photo orbit-photo-two" src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80" alt="Rows of bookshelves inside a university library" />
+        <div className="orbit-ring orbit-ring-one" />
+        <div className="orbit-ring orbit-ring-two" />
+        <div className="orbit-card orbit-card-one">
+          <div className="orbit-card-top">
+            <small>Northwestern · 2029</small>
+            <strong>MC</strong>
+          </div>
+          <div className="orbit-card-info">
+            <b>Maya Chen</b>
+            <span>Economics + Data Science</span>
+            <div><i>Coffee</i><i>Music</i></div>
+          </div>
+        </div>
+        <div className="orbit-card orbit-card-two">
+          <div className="orbit-card-top">
+            <small>Northwestern · 2027</small>
+            <strong>JL</strong>
+          </div>
+          <div className="orbit-card-info">
+            <b>Jordan Lee</b>
+            <span>Computer Science</span>
+            <div><i>Figma</i><i>Music</i></div>
+          </div>
+        </div>
+      </div>
+
+      <section className="steps-section">
+        <h2 className="steps-title">A new connection in three small steps.</h2>
+        <div className="steps-grid">
+          <article>
+            <span>01</span>
+            <h3>Show a little of you.</h3>
+            <p>Add your interests, major, and what you are interested in doing.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Find your people.</h3>
+            <p>Explore Wildcats who share your interests, passions, and hobbies.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Make the first move.</h3>
+            <p>Start with a coffee, a study session, or a simple hello.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [person, setPerson] = useState(() => people.find((item) => String(item.id) === String(id)) || null)
+  const [loadingProfile, setLoadingProfile] = useState(true)
+  const [profileError, setProfileError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    async function loadOnePerson() {
+      setLoadingProfile(true)
+      setProfileError('')
+
+      try {
+        const response = await fetch(`${API_URL}/${id}`)
+        if (!response.ok) throw new Error(`The profile returned ${response.status}.`)
+        const apiPerson = await response.json()
+        setPerson(apiPerson)
+      } catch (requestError) {
+        const personFromDirectory = people.find((item) => String(item.id) === String(id))
+        if (personFromDirectory) {
+          setPerson(personFromDirectory)
+        } else {
+          setPerson(null)
+          setProfileError(requestError.message)
+        }
+      } finally {
+        setLoadingProfile(false)
+      }
+    }
+
+    loadOnePerson()
+  }, [id, people])
+
+  async function deleteThisPerson() {
+    const reallyDelete = window.confirm('Delete this profile from the shared Orbit directory?')
+    if (!reallyDelete) return
+
+    setDeleting(true)
+
+    try {
+      const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error(`The delete request returned ${response.status}.`)
+      onPersonDeleted(id)
+      navigate('/discover')
+    } catch (requestError) {
+      setProfileError(requestError.message)
+      setDeleting(false)
+    }
+  }
+
+  if (loadingProfile && !person) return <main className="page-width profile-page"><LoadingState /></main>
+  if (!person) {
+    return (
+      <main className="page-width not-found">
+        <div className="eyebrow">404 · off the map</div>
+        <h1>We couldn’t find that profile.</h1>
+        <p>{profileError}</p>
+        <Link className="button-link" to="/discover">Back to discover</Link>
+      </main>
+    )
+  }
+
+  const saved = savedIds.includes(person.id)
+  const interests = profileInterests(person)
+
+  return (
+    <main className="profile-page page-width">
+      <button className="back-link" onClick={() => navigate(-1)}>← Back to discover</button>
+      <div className="profile-layout">
+        <div className="profile-image-panel">
+          <span className="university-pill">Northwestern University</span>
+          <span className="profile-initials">{initialsFor(person)}</span>
+          <span className="profile-availability"><i />{person.availability || 'Open to new connections'}</span>
+        </div>
+        <div className="profile-copy">
+          <div className="eyebrow">A new face in your orbit</div>
+          <h1>{person.firstName} {person.lastName}</h1>
+          <p className="profile-subtitle">{person.major} · Class of {person.graduationYear}</p>
+          <p className="profile-bio">{person.bio}</p>
+          <div className="profile-actions">
+            <a className="button-link" href={`mailto:${person.email}`}>◌ &nbsp; Let’s connect</a>
+            <button className={`button-link button-quiet ${saved ? 'button-saved' : ''}`} onClick={() => onToggleSave(person.id)}>{saved ? '▣ Saved' : '▱ Save profile'}</button>
+          </div>
+          <div className="profile-management">
+            <Link className="text-link" to={`/people/${person.id}/edit`}>Edit profile</Link>
+            <button className="delete-link" onClick={deleteThisPerson} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete profile'}</button>
+          </div>
+          <div className="common-line">
+            <strong>Already something in common</strong>
+            <span>3 shared interests</span>
+            <div className="interest-tags">{interests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}</div>
+          </div>
+        </div>
+      </div>
+      {profileError && <p className="form-error">{profileError}</p>}
+      <h2 className="down-heading">I’m down for...</h2>
+    </main>
+  )
+}
+
+function SavedPage({ people, savedIds, onToggleSave }) {
+  const savedPeople = people.filter((person) => savedIds.includes(person.id))
+  return (
+    <main className="page-width saved-page">
+      <div className="eyebrow">Keep a good connection close</div>
+      <h1>Your people, all in one place.</h1>
+      <p className="page-intro">The faces you’d like to see again.</p>
+      <div className="saved-filters">
+        <button className="selected">All saved</button>
+        <button>Coffee buddies</button>
+        <button>Study partners</button>
+        <button>Weekend plans</button>
+      </div>
+      {savedPeople.length ? (
+        <>
+          <div className="results-label">{savedPeople.length} saved people</div>
+          <div className="people-grid">
+            {savedPeople.map((person) => <PersonCard key={person.id} person={person} saved onToggleSave={onToggleSave} />)}
+          </div>
+        </>
+      ) : (
+        <div className="empty-state large-empty">
+          <span>☆</span>
+          <h3>Your orbit is empty for now.</h3>
+          <p>Save a profile from Discover and it will show up here.</p>
+          <Link className="text-link" to="/discover">Go meet some people →</Link>
+        </div>
+      )}
+    </main>
+  )
+}
+
+function AboutPage() {
+  return (
+    <main className="page-width about-page">
+      <div className="eyebrow">A student-built project</div>
+      <h1>Connection does not have to feel like networking.</h1>
+      <p className="page-intro">Orbit is a small experiment in making campus feel a little less anonymous. It is designed around curiosity instead of a feed: notice something, save a person, start a conversation.</p>
+      <div className="about-grid">
+        <div>
+          <span className="about-number">01</span>
+          <h3>Start with a detail</h3>
+          <p>Profiles are intentionally short. A major, a graduation year, and one sentence can be enough of an opening.</p>
+        </div>
+        <div>
+          <span className="about-number">02</span>
+          <h3>Keep it low stakes</h3>
+          <p>Saving someone is private. The next step is yours — send a hello, join an event, or leave it for another day.</p>
+        </div>
+        <div>
+          <span className="about-number">03</span>
+          <h3>Make campus smaller</h3>
+          <p>This project was built for the DISC workshop series as a practice in React, routing, state, and API calls.</p>
+        </div>
+      </div>
+      <div className="about-footer">Built with curiosity at Northwestern <span>✦</span></div>
+    </main>
+  )
+}
+
+function App() {
+  const location = useLocation()
+  const [people, setPeople] = useState(fallbackPeople)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [savedIds, setSavedIds] = useState(() => JSON.parse(localStorage.getItem('orbit-saved') || '[]'))
+
+  useEffect(() => {
+    let ignore = false
+    async function loadPeople() {
+      const controller = new AbortController()
+      const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+      try {
+        const response = await fetch(API_URL, { signal: controller.signal })
+        if (!response.ok) throw new Error(`The directory returned ${response.status}.`)
+        const data = await response.json()
+        if (!ignore && Array.isArray(data) && data.length) setPeople(data)
+      } catch (requestError) {
+        if (!ignore) setError(requestError.name === 'AbortError' ? 'The directory took too long to wake up.' : requestError.message)
+      } finally {
+        window.clearTimeout(timeoutId)
+        if (!ignore) setLoading(false)
+      }
+    }
+    loadPeople()
+    return () => { ignore = true }
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem('orbit-saved', JSON.stringify(savedIds))
+  }, [savedIds])
+
+  function toggleSave(id) {
+    setSavedIds((current) => current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id])
+  }
+
+  function addPersonToDirectory(newPerson) {
+    setPeople((currentPeople) => [...currentPeople, newPerson])
+  }
+
+  function replacePersonInDirectory(updatedPerson) {
+    setPeople((currentPeople) => currentPeople.map((person) => {
+      if (String(person.id) === String(updatedPerson.id)) {
+        return updatedPerson
+      }
+
+      return person
+    }))
+  }
+
+  function removePersonFromDirectory(personId) {
+    setPeople((currentPeople) => currentPeople.filter((person) => String(person.id) !== String(personId)))
+  }
+
+  if (location.pathname === '/' || location.pathname === '/assignment-3') return <Assignment3Page />
+
+  return (
+    <div className="app-shell">
+      <NavBar savedCount={savedIds.length} />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/discover" element={<DiscoverPage people={people} loading={loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} />} />
+        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} />} />
+        <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
+        <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} />} />
+        <Route path="/saved" element={<SavedPage people={people} savedIds={savedIds} onToggleSave={toggleSave} />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <footer className="site-footer">
+        <Link className="brand" to="/">Orbit <span className="brand-mark" aria-hidden="true" /></Link>
+        <span>A little closer to your people.</span>
+        <span>Made for the Northwestern community<br />DISC · Assignment 2 · Evanston, IL</span>
+        <nav>
+          <Link to="/">Home</Link>
+          <Link to="/discover">Discover</Link>
+        </nav>
+      </footer>
+    </div>
+  )
+}
+
+export default App
