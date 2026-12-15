@@ -2,7 +2,7 @@
 
 Orbit is a small social-connection web app for Northwestern students. It is designed around a simple question: **who might I be glad I met this week?**
 
-This is my React frontend for DISC Assignments 3–4. I built the interface from the Orbit wireframe, then expanded it into a few connected pages instead of keeping everything on one screen:
+This is my React frontend for DISC Assignments 3–5. I built the interface from the Orbit wireframe, then expanded it into a few connected pages instead of keeping everything on one screen:
 
 - **Discover** — search and filter a directory of student profiles.
 - **Create profile** — submit a new profile to the users API with a form.
@@ -18,7 +18,7 @@ The React version keeps the visual language from the earlier Orbit design and ad
 - `useState` for the directory, loading/error state, search, filter, and saved profiles
 - `useEffect` for the API request and persisting saved profiles
 - `react-router-dom` for multiple pages and the `/people/:id` route
-- `fetch` to retrieve users from the DISC users API
+- `fetch` to retrieve users from the Orbit users API
 - `POST`, `PUT`, and `DELETE` requests for profile management
 - Loading, empty, and error states when the API is slow or unavailable
 
@@ -29,4 +29,4 @@ npm install
 npm run dev
 ```
 
-The API can take a moment to wake up. If it is asleep or unavailable, Orbit keeps a small set of example profiles on screen so the rest of the interface is still usable.
+For Assignment 5, start the separate `orbit-users-api` project first. The frontend reads its URL from `VITE_API_URL` and defaults to `http://localhost:3000/users`.

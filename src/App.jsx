@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Assignment3Page from './Assignment3'
 
-const API_URL = 'https://disc-assignment-5-users-api-iyct.onrender.com/api/users'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/users'
 
 const fallbackPeople = [
   { id: 'sample-1', firstName: 'Maya', lastName: 'Chen', major: 'Economics + Data Science', graduationYear: '2029', bio: 'Always up for a lakefill walk, a new café, or a playlist swap.', profilePicture: '', email: 'maya@example.com', availability: 'Free after class', interests: ['Coffee', 'Music', 'Tech'] },
@@ -22,6 +22,7 @@ const emptyProfile = {
   bio: '',
   major: '',
   graduationYear: '',
+  profilePictureUrl: '',
 }
 
 function initialsFor(person) {
@@ -86,12 +87,12 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
         bio: oldPerson.bio || '',
         major: oldPerson.major || '',
         graduationYear: oldPerson.graduationYear || '',
+        profilePictureUrl: oldPerson.profilePicture || oldPerson.profilePictureUrl || '',
       }
     }
 
     return emptyProfile
   })
-  const [profileImage, setProfileImage] = useState(null)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
@@ -105,33 +106,11 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
     })
   }
 
-  function handleImageChange(event) {
-    const selectedFile = event.target.files[0]
-    setProfileImage(selectedFile || null)
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!profileImage) {
-      setFormError('Please choose a profile image before saving.')
-      return
-    }
-
     setSaving(true)
     setFormError('')
-
-    const formBody = new FormData()
-    formBody.append('firstName', formValues.firstName)
-    formBody.append('lastName', formValues.lastName)
-    formBody.append('email', formValues.email)
-    formBody.append('bio', formValues.bio)
-    formBody.append('major', formValues.major)
-    formBody.append('graduationYear', formValues.graduationYear)
-
-    if (profileImage) {
-      formBody.append('image', profileImage)
-    }
 
     const address = oldPerson
       ? `${API_URL}/${oldPerson.id}`
@@ -141,7 +120,10 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
     try {
       const response = await fetch(address, {
         method: requestMethod,
-        body: formBody,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formValues),
       })
 
       if (!response.ok) {
@@ -181,8 +163,8 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
           <input name="graduationYear" value={formValues.graduationYear} onChange={handleInputChange} required />
         </label>
         <label>
-          Profile image
-          <input type="file" name="image" accept="image/*" onChange={handleImageChange} required />
+          Profile image URL
+          <input name="profilePictureUrl" value={formValues.profilePictureUrl} onChange={handleInputChange} placeholder="https://..." />
         </label>
       </div>
 
