@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Assignment3Page from './Assignment3'
+import { supabase } from './supabaseClient'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/users'
+const PROFILE_API_URL = `${API_URL}/profiles`
 
 const fallbackPeople = [
   { id: 'sample-1', firstName: 'Maya', lastName: 'Chen', major: 'Economics + Data Science', graduationYear: '2029', bio: 'Always up for a lakefill walk, a new café, or a playlist swap.', profilePicture: '', email: 'maya@example.com', availability: 'Free after class', interests: ['Coffee', 'Music', 'Tech'] },
@@ -75,6 +77,68 @@ function PersonCard({ person, saved, onToggleSave }) {
 
 function LoadingState() {
   return <div className="loading-state"><span className="spinner" />Waking up the Orbit server…</div>
+}
+
+function LoginPage() {
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  async function login(event) {
+    event.preventDefault()
+    setSaving(true)
+    setMessage('')
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+
+    if (error) {
+      setMessage(error.message)
+    } else {
+      navigate('/discover')
+    }
+
+    setSaving(false)
+  }
+
+  async function makeAccount() {
+    setSaving(true)
+    setMessage('')
+
+    const { error } = await supabase.auth.signUp({ email, password })
+
+    if (error) {
+      setMessage(error.message)
+    } else {
+      setMessage('Account created. You can now open Discover.')
+    }
+
+    setSaving(false)
+  }
+
+  return (
+    <main className="form-page page-width">
+      <div className="eyebrow">Orbit login</div>
+      <h1>Log in to find your people.</h1>
+      <p className="page-intro">Create a small account so the directory is not open to everyone.</p>
+      <form className="profile-form" onSubmit={login}>
+        <label>
+          Email
+          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        </label>
+        <label>
+          Password
+          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength="6" required />
+        </label>
+        {message && <p className="form-error">{message}</p>}
+        <div className="profile-actions">
+          <button className="button-link" type="submit" disabled={saving}>{saving ? 'Logging in…' : 'Log in'}</button>
+          <button className="button-link button-quiet" type="button" onClick={makeAccount} disabled={saving}>Create account</button>
+        </div>
+      </form>
+    </main>
+  )
 }
 
 function ProfileForm({ oldPerson, buttonText, onFinished }) {
@@ -246,7 +310,7 @@ function EditProfilePage({ people, onPersonUpdated }) {
   )
 }
 
-function DiscoverPage({ people, loading, error, savedIds, onToggleSave }) {
+function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session }) {
   const [query, setQuery] = useState('')
   const [major, setMajor] = useState('all')
   const [interest, setInterest] = useState('All')
@@ -280,7 +344,7 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave }) {
           </div>
         </div>
         {loading ? <LoadingState /> : null}
-        {!loading && error && <div className="message-card"><strong>The directory could not be loaded.</strong><p>{error}</p></div>}
+        {!loading && error && <div className="message-card"><strong>The directory could not be loaded.</strong><p>{error}</p>{!session && <Link className="text-link" to="/login">Log in to continue →</Link>}</div>}
         {!loading && <>
           <div className="results-label">{filteredPeople.length} people to get to know</div>
           <div className="people-grid">
@@ -532,7 +596,18 @@ function App() {
   const [people, setPeople] = useState(fallbackPeople)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [session, setSession] = useState(null)
   const [savedIds, setSavedIds] = useState(() => JSON.parse(localStorage.getItem('orbit-saved') || '[]'))
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+    })
+
+    return () => listener.subscription.unsubscribe()
+  }, [])
 
   useEffect(() => {
     let ignore = false
@@ -540,7 +615,18 @@ function App() {
       const controller = new AbortController()
       const timeoutId = window.setTimeout(() => controller.abort(), 8000)
       try {
-        const response = await fetch(API_URL, { signal: controller.signal })
+        if (!session) {
+          setError('Please log in before opening the directory.')
+          setLoading(false)
+          return
+        }
+
+        const response = await fetch(PROFILE_API_URL, {
+          signal: controller.signal,
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        })
         if (!response.ok) throw new Error(`The directory returned ${response.status}.`)
         const data = await response.json()
         if (!ignore && Array.isArray(data) && data.length) setPeople(data)
@@ -553,7 +639,7 @@ function App() {
     }
     loadPeople()
     return () => { ignore = true }
-  }, [])
+  }, [session])
 
   useEffect(() => {
     localStorage.setItem('orbit-saved', JSON.stringify(savedIds))
@@ -588,7 +674,8 @@ function App() {
       <NavBar savedCount={savedIds.length} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/discover" element={<DiscoverPage people={people} loading={loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/discover" element={<DiscoverPage people={people} loading={loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
         <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
         <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} />} />
