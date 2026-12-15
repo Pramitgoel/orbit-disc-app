@@ -10,9 +10,7 @@ This is my React frontend for DISC Assignments 3–4. I built the interface from
 - **Saved** — keep a private shortlist in local storage.
 - **About** — explain the idea and the design choices behind it.
 
-The original Assignment 2 version is preserved separately in `assignment-2-standalone/` as plain HTML, CSS, and JavaScript. The React version keeps that visual language and adds component-based rendering, routing, state, and API data.
-
-The simple Assignment 3 conversion based directly on the downloaded Fiddle layout is available at `/assignment-3`. Its implementation is in `src/Assignment3.jsx` and `src/Assignment3.css`; it uses a reusable navigation component, reusable profile-card component, `useState` for saved example profiles, and `useEffect` for persistence/logging.
+The React version keeps the visual language from the earlier Orbit design and adds component-based rendering, routing, state, and API data. The Assignment 3 practice page is available at `/assignment-3`; its implementation is in `src/Assignment3.jsx` and `src/Assignment3.css`.
 
 ## What I practiced
 
