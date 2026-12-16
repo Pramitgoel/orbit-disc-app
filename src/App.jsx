@@ -375,18 +375,18 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
           <label className="search-box"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, interest, or activity..." /></label>
           <div className="interest-filter">{interestOptions.map((item) => <button key={item} className={interest === item ? 'selected' : ''} onClick={() => setInterest(item)}>{item}</button>)}</div>
           <div className="select-row">
-            <select value={major} onChange={(event) => setMajor(event.target.value)} aria-label="Filter by major">
+            <div className="select-wrap"><select value={major} onChange={(event) => setMajor(event.target.value)} aria-label="Filter by major">
               <option value="all">Major</option>
               {majors.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <select value={graduationYear} onChange={(event) => setGraduationYear(event.target.value)} aria-label="Filter by graduation year">
+            </select></div>
+            <div className="select-wrap"><select value={graduationYear} onChange={(event) => setGraduationYear(event.target.value)} aria-label="Filter by graduation year">
               <option value="all">Graduation year</option>
               {graduationYears.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <select value={availability} onChange={(event) => setAvailability(event.target.value)} aria-label="Filter by availability">
+            </select></div>
+            <div className="select-wrap"><select value={availability} onChange={(event) => setAvailability(event.target.value)} aria-label="Filter by availability">
               <option value="all">Availability</option>
               {availabilities.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
+            </select></div>
           </div>
         </div>
         {loading ? <LoadingState /> : null}
@@ -741,12 +741,7 @@ function App() {
       </Routes>
       <footer className="site-footer">
         <Link className="brand" to="/">Orbit <span className="brand-mark" aria-hidden="true" /></Link>
-        <span>A little closer to your people.</span>
-        <span>Made for the Northwestern community<br />DISC · Assignments 3–7 · Evanston, IL</span>
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/discover">Discover</Link>
-        </nav>
+        <p>Made for the Northwestern community</p>
       </footer>
     </div>
   )

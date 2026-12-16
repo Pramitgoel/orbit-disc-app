@@ -433,7 +433,7 @@
 
 .assignment3-page .site-footer {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: end;
   gap: 30px;
   width: auto;
@@ -448,7 +448,8 @@
 }
 
 .assignment3-page .site-footer p {
-  margin: 7px 0 0;
+  grid-column: 2;
+  margin: 0;
   color: var(--assignment-gray);
   font-size: 12px;
 }
@@ -472,6 +473,7 @@
   }
 
   .assignment3-page .site-footer > p {
+    grid-column: auto;
     justify-content: start;
     text-align: left;
   }
