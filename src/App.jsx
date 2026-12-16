@@ -6,15 +6,6 @@ import { supabase } from './supabaseClient'
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/users'
 const PROFILE_API_URL = `${API_URL}/profiles`
 
-const fallbackPeople = [
-  { id: 'sample-1', firstName: 'Maya', lastName: 'Chen', major: 'Economics + Data Science', graduationYear: '2029', bio: 'Always up for a lakefill walk, a new café, or a playlist swap.', profilePicture: '', email: 'maya@example.com', availability: 'Free after class', interests: ['Coffee', 'Music', 'Tech'] },
-  { id: 'sample-2', firstName: 'Alex', lastName: 'Morgan', major: 'Environmental Science', graduationYear: '2028', bio: 'Looking for people to explore Evanston with and trade favorite study spots.', profilePicture: '', email: 'alex@example.com', availability: 'Weekends', interests: ['Travel', 'Food', 'Academics'] },
-  { id: 'sample-3', firstName: 'Jordan', lastName: 'Lee', major: 'Computer Science', graduationYear: '2027', bio: 'Building side projects. Looking for a gym buddy and good coffee.', profilePicture: '', email: 'jordan@example.com', availability: 'Evenings', interests: ['Tech', 'Fitness', 'Coffee'] },
-  { id: 'sample-4', firstName: 'Nora', lastName: 'Patel', major: 'Psychology', graduationYear: '2028', bio: 'I like playlists with a strong narrative arc, pickup volleyball, and bakeries.', profilePicture: '', email: 'nora@example.com', availability: 'Free after class', interests: ['Music', 'Fitness', 'Food'] },
-  { id: 'sample-5', firstName: 'Sam', lastName: 'Rivera', major: 'Journalism', graduationYear: '2026', bio: 'Student journalist, museum person, and always down for a low-key study break.', profilePicture: '', email: 'sam@example.com', availability: 'Mornings', interests: ['Academics', 'Travel', 'Coffee'] },
-  { id: 'sample-6', firstName: 'Priya', lastName: 'Shah', major: 'Human Development', graduationYear: '2027', bio: 'Finding the best walks around campus and making overly specific recommendations.', profilePicture: '', email: 'priya@example.com', availability: 'Weekends', interests: ['Food', 'Travel', 'Music'] },
-]
-
 const interestOptions = ['All', 'Music', 'Food', 'Fitness', 'Tech', 'Travel', 'Academics']
 
 const emptyProfile = {
@@ -24,6 +15,7 @@ const emptyProfile = {
   bio: '',
   major: '',
   graduationYear: '',
+  availability: '',
   profilePictureUrl: '',
 }
 
@@ -35,7 +27,7 @@ function profileInterests(person) {
   return person.interests || ['Coffee', 'Tech', 'Academics']
 }
 
-function NavBar({ savedCount }) {
+function NavBar() {
   return (
     <header className="site-header">
       <Link className="brand" to="/">
@@ -151,6 +143,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
         bio: oldPerson.bio || '',
         major: oldPerson.major || '',
         graduationYear: oldPerson.graduationYear || '',
+        availability: oldPerson.availability || '',
         profilePictureUrl: oldPerson.profilePicture || oldPerson.profilePictureUrl || '',
       }
     }
@@ -225,6 +218,16 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
         <label>
           Graduation year
           <input name="graduationYear" value={formValues.graduationYear} onChange={handleInputChange} required />
+        </label>
+        <label>
+          Availability
+          <select name="availability" value={formValues.availability} onChange={handleInputChange}>
+            <option value="">Choose one</option>
+            <option>Free after class</option>
+            <option>Weekends</option>
+            <option>Evenings</option>
+            <option>Mornings</option>
+          </select>
         </label>
         <label>
           Profile image URL
@@ -313,12 +316,20 @@ function EditProfilePage({ people, onPersonUpdated }) {
 function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session }) {
   const [query, setQuery] = useState('')
   const [major, setMajor] = useState('all')
+  const [graduationYear, setGraduationYear] = useState('all')
+  const [availability, setAvailability] = useState('all')
   const [interest, setInterest] = useState('All')
   const filteredPeople = useMemo(() => people.filter((person) => {
     const searchText = `${person.firstName} ${person.lastName} ${person.major} ${person.bio}`.toLowerCase()
-    return searchText.includes(query.toLowerCase()) && (major === 'all' || person.major === major) && (interest === 'All' || profileInterests(person).includes(interest))
-  }), [people, query, major, interest])
+    return searchText.includes(query.toLowerCase())
+      && (major === 'all' || person.major === major)
+      && (graduationYear === 'all' || person.graduationYear === graduationYear)
+      && (availability === 'all' || person.availability === availability)
+      && (interest === 'All' || profileInterests(person).includes(interest))
+  }), [people, query, major, graduationYear, availability, interest])
   const majors = [...new Set(people.map((person) => person.major).filter(Boolean))]
+  const graduationYears = [...new Set(people.map((person) => person.graduationYear).filter(Boolean))]
+  const availabilities = [...new Set(people.map((person) => person.availability).filter(Boolean))]
 
   return (
     <main>
@@ -335,11 +346,13 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
               <option value="all">Major</option>
               {majors.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-            <select aria-label="Filter by graduation year">
-              <option>Graduation year</option>
+            <select value={graduationYear} onChange={(event) => setGraduationYear(event.target.value)} aria-label="Filter by graduation year">
+              <option value="all">Graduation year</option>
+              {graduationYears.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-            <select aria-label="Filter by availability">
-              <option>Availability</option>
+            <select value={availability} onChange={(event) => setAvailability(event.target.value)} aria-label="Filter by availability">
+              <option value="all">Availability</option>
+              {availabilities.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </div>
         </div>
@@ -593,7 +606,7 @@ function AboutPage() {
 
 function App() {
   const location = useLocation()
-  const [people, setPeople] = useState(fallbackPeople)
+  const [people, setPeople] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [session, setSession] = useState(null)
@@ -671,7 +684,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <NavBar savedCount={savedIds.length} />
+      <NavBar />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -686,7 +699,7 @@ function App() {
       <footer className="site-footer">
         <Link className="brand" to="/">Orbit <span className="brand-mark" aria-hidden="true" /></Link>
         <span>A little closer to your people.</span>
-        <span>Made for the Northwestern community<br />DISC · Assignment 2 · Evanston, IL</span>
+        <span>Made for the Northwestern community<br />DISC · Assignments 3–7 · Evanston, IL</span>
         <nav>
           <Link to="/">Home</Link>
           <Link to="/discover">Discover</Link>

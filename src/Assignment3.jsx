@@ -140,7 +140,6 @@ export default function Assignment3Page() {
       'orbit-assignment-3-saved',
       JSON.stringify(savedPeople),
     )
-    console.log('Saved example profiles:', savedPeople)
   }, [savedPeople])
 
   function savePerson(personId) {
