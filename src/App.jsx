@@ -27,7 +27,14 @@ function profileInterests(person) {
   return person.interests || ['Coffee', 'Tech', 'Academics']
 }
 
-function NavBar() {
+function NavBar({ session }) {
+  const navigate = useNavigate()
+
+  async function logout() {
+    await supabase.auth.signOut()
+    navigate('/login')
+  }
+
   return (
     <header className="site-header">
       <Link className="brand" to="/">
@@ -36,7 +43,11 @@ function NavBar() {
       <nav className="main-nav" aria-label="Primary navigation">
         <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
         <NavLink to="/discover" className={({ isActive }) => isActive ? 'active' : ''}>Discover</NavLink>
-        <NavLink to="/login" className={({ isActive }) => isActive ? 'active' : ''}>Log in</NavLink>
+        {session ? (
+          <button className="nav-button" type="button" onClick={logout}>Log out</button>
+        ) : (
+          <NavLink to="/login" className={({ isActive }) => isActive ? 'active' : ''}>Log in</NavLink>
+        )}
       </nav>
     </header>
   )
@@ -78,6 +89,14 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && data.session) navigate('/discover', { replace: true })
+    })
+    return () => { active = false }
+  }, [navigate])
 
   async function login(event) {
     event.preventDefault()
@@ -611,10 +630,14 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [session, setSession] = useState(null)
+  const [authReady, setAuthReady] = useState(false)
   const [savedIds, setSavedIds] = useState(() => JSON.parse(localStorage.getItem('orbit-saved') || '[]'))
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setAuthReady(true)
+    })
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
@@ -629,6 +652,7 @@ function App() {
       const controller = new AbortController()
       const timeoutId = window.setTimeout(() => controller.abort(), 8000)
       try {
+        setError('')
         if (!session) {
           setError('Please log in before opening the directory.')
           setLoading(false)
@@ -685,11 +709,11 @@ function App() {
 
   return (
     <div className="app-shell">
-      <NavBar />
+      <NavBar session={session} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/discover" element={<DiscoverPage people={people} loading={loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
+        <Route path="/login" element={authReady && session ? <Navigate to="/discover" replace /> : <LoginPage />} />
+        <Route path="/discover" element={<DiscoverPage people={people} loading={!authReady || loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
         <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
         <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} />} />
