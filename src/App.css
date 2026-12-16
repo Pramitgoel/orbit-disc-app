@@ -201,6 +201,10 @@ a { color: inherit; text-decoration: none; }
   resize: vertical;
 }
 
+.profile-form > .button-link {
+  margin-top: 18px;
+}
+
 .wide-form-field {
   margin-top: 22px;
 }
