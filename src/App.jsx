@@ -153,7 +153,7 @@ function LoginPage() {
   )
 }
 
-function ProfileForm({ oldPerson, buttonText, onFinished }) {
+function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
   const [formValues, setFormValues] = useState(() => {
     if (oldPerson) {
       return {
@@ -199,12 +199,14 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
         method: requestMethod,
         headers: {
           'Content-Type': 'application/json',
+          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         body: JSON.stringify(formValues),
       })
 
       if (!response.ok) {
-        throw new Error(`The profile request returned ${response.status}.`)
+        const responseBody = await response.json().catch(() => null)
+        throw new Error(responseBody?.error || `The profile request returned ${response.status}.`)
       }
 
       const savedPerson = await response.json()
@@ -269,7 +271,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished }) {
   )
 }
 
-function CreateProfilePage({ onPersonCreated }) {
+function CreateProfilePage({ onPersonCreated, session }) {
   const navigate = useNavigate()
 
   function finishCreating(person) {
@@ -282,12 +284,12 @@ function CreateProfilePage({ onPersonCreated }) {
       <div className="eyebrow">Add yourself to the orbit</div>
       <h1>Create your profile.</h1>
       <p className="page-intro">Share a few details so other Wildcats know what you are into.</p>
-      <ProfileForm buttonText="Create profile" onFinished={finishCreating} />
+      <ProfileForm buttonText="Create profile" onFinished={finishCreating} session={session} />
     </main>
   )
 }
 
-function EditProfilePage({ people, onPersonUpdated }) {
+function EditProfilePage({ people, onPersonUpdated, session }) {
   const { id } = useParams()
   const [person, setPerson] = useState(null)
   const [loadingProfile, setLoadingProfile] = useState(true)
@@ -328,7 +330,7 @@ function EditProfilePage({ people, onPersonUpdated }) {
     <main className="form-page page-width">
       <div className="eyebrow">Update your orbit profile</div>
       <h1>Edit {person.firstName}&apos;s profile.</h1>
-      <ProfileForm oldPerson={person} buttonText="Save changes" onFinished={finishEditing} />
+      <ProfileForm oldPerson={person} buttonText="Save changes" onFinished={finishEditing} session={session} />
     </main>
   )
 }
@@ -714,9 +716,9 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={authReady && session ? <Navigate to="/discover" replace /> : <LoginPage />} />
         <Route path="/discover" element={<DiscoverPage people={people} loading={!authReady || loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
-        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} />} />
+        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
-        <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} />} />
+        <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} session={session} />} />
         <Route path="/saved" element={<SavedPage people={people} savedIds={savedIds} onToggleSave={toggleSave} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
