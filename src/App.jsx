@@ -36,6 +36,7 @@ function NavBar() {
       <nav className="main-nav" aria-label="Primary navigation">
         <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
         <NavLink to="/discover" className={({ isActive }) => isActive ? 'active' : ''}>Discover</NavLink>
+        <NavLink to="/login" className={({ isActive }) => isActive ? 'active' : ''}>Log in</NavLink>
       </nav>
     </header>
   )
