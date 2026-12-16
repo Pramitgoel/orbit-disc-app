@@ -24,7 +24,18 @@ function initialsFor(person) {
 }
 
 function profileInterests(person) {
-  return person.interests || ['Coffee', 'Tech', 'Academics']
+  if (Array.isArray(person.interests) && person.interests.length) return person.interests
+
+  const bio = person.bio?.trim() || ''
+  const match = bio.match(/(?:i like|i love|into|interested in)\s+(.+)/i)
+  if (!match) return []
+
+  return match[1]
+    .replace(/[.!?]+$/, '')
+    .split(',')
+    .map((interest) => interest.trim())
+    .filter(Boolean)
+    .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
 }
 
 function NavBar({ session }) {
@@ -553,15 +564,20 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
             <Link className="text-link" to={`/people/${person.id}/edit`}>Edit profile</Link>
             <button className="delete-link" onClick={deleteThisPerson} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete profile'}</button>
           </div>
-          <div className="common-line">
-            <strong>Already something in common</strong>
-            <span>3 shared interests</span>
-            <div className="interest-tags">{interests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}</div>
-          </div>
+          {interests.length > 0 && <div className="common-line">
+            <strong>Interests</strong>
+            <span>{interests.length} listed</span>
+            <div className="interest-tags">{interests.slice(0, 5).map((interest) => <span key={interest}>{interest}</span>)}</div>
+          </div>}
         </div>
       </div>
       {profileError && <p className="form-error">{profileError}</p>}
       <h2 className="down-heading">I’m down for...</h2>
+      {person.availability ? (
+        <div className="interest-tags"><span>{person.availability}</span></div>
+      ) : (
+        <p className="page-intro">No availability added yet.</p>
+      )}
     </main>
   )
 }
