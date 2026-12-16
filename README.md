@@ -30,3 +30,9 @@ npm run dev
 ```
 
 For Assignment 5, start the separate `orbit-users-api` project first. The frontend reads its URL from `VITE_API_URL` and defaults to `http://localhost:3000/users`.
+
+## Assignments 5–7
+
+The frontend work for Assignments 5–7 is kept in this repository. The app fetches profiles from the Orbit API, uses Supabase login before opening Discover, and keeps the frontend Supabase key in `.env` rather than committing it to GitHub. The backend repository contains the PostgreSQL and Supabase code used by this app.
+
+To use the Assignment 6/7 version locally, the frontend `.env` should contain `VITE_API_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` (or the current Supabase publishable key).
