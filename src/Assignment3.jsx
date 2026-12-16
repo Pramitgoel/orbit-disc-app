@@ -163,10 +163,6 @@ export default function Assignment3Page() {
             <Link className="primary-button" to="/discover">
               Find your people
             </Link>
-            <p className="micro-copy">
-              <span aria-hidden="true">✳</span>
-              Same campus. New connections. All Wildcats welcome.
-            </p>
           </div>
 
           <div className="orbit-cards" aria-label="Example Orbit profile cards">
