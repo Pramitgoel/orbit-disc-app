@@ -420,7 +420,7 @@ function LandingPage() {
       </div>
 
       <section className="steps-section">
-        <h2 className="steps-title">A new connection in three small steps.</h2>
+        <h2 className="steps-title" style={{ whiteSpace: 'nowrap', fontSize: 'clamp(30px, 3.4vw, 50px)' }}>A{`\u00a0`}new{`\u00a0`}connection{`\u00a0`}in{`\u00a0`}three{`\u00a0`}small{`\u00a0`}steps.</h2>
         <div className="steps-grid">
           <article>
             <span>01</span>
