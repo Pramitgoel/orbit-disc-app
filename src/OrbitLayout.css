@@ -11,7 +11,7 @@
 .site-footer { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px clamp(24px,7vw,110px); border-top:1px solid var(--border); color:var(--gray); font-size:11px; }.site-footer .brand { color:var(--purple); font-size:18px; }
 @media (max-width:760px) { .site-header { padding:18px 20px; }.main-nav { gap:4px; }.landing-copy { width:100%; padding:70px 28px 380px; }.landing-copy h1 { font-size:56px; }.orbit-cards { top:350px; right:-240px; transform:scale(.8); transform-origin:top left; }.steps-section,.discover-page { width:calc(100% - 36px); }.steps-grid,.profile-grid { grid-template-columns:1fr; }.site-footer { flex-direction:column; align-items:flex-start; } }
 .steps-section { width:100%; margin:0; padding:64px clamp(24px,7vw,110px) 78px; border:0; background:var(--light-purple); }
-.steps-title { width:min(1080px,100%); margin:0 auto 32px; color:var(--purple); font-size:clamp(36px,4vw,58px); line-height:1.02; letter-spacing:-.065em; font-weight:800; white-space:nowrap; }
+.steps-title { width:min(1080px,100%); margin:0 auto 32px; color:var(--purple); font-size:clamp(30px,3.4vw,50px); line-height:1.02; letter-spacing:-.065em; font-weight:800; white-space:nowrap !important; }
 .steps-grid { width:min(1080px,100%); margin:0 auto; gap:34px; }
 .steps-grid article { min-height:0; padding:34px 38px 36px; border:1px solid rgba(255,255,255,.9); border-radius:27px; background:rgba(255,255,255,.58); box-shadow:0 14px 28px rgba(52,32,77,.06); }
 .steps-grid article span { display:grid; place-items:center; width:55px; height:55px; border-radius:50%; color:var(--purple); background:var(--cream); font-size:16px; }
