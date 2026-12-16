@@ -1,38 +1,97 @@
-# Orbit — Northwestern DISC
+# Orbit
 
-Orbit is a small social-connection web app for Northwestern students. It is designed around a simple question: **who might I be glad I met this week?**
+Orbit is a social connections website for Northwestern students where they can create a profile and find other people who have similar interests, majors, or activities.
 
-This is my React frontend for DISC Assignments 3–5. I built the interface from the Orbit wireframe, then expanded it into a few connected pages instead of keeping everything on one screen:
+This is the React frontend for my DISC assignments. I built the first version from the Orbit design and then added multiple pages, routing, API requests, and Supabase login.
 
-- **Discover** — search and filter a directory of student profiles.
-- **Create profile** — submit a new profile to the users API with a form.
-- **Profile** — fetch one profile through a dynamic route, save it, edit it, or delete it.
-- **Saved** — keep a private shortlist in local storage.
-- **About** — explain the idea and the design choices behind it.
+## What the website includes
 
-The React version keeps the visual language from the earlier Orbit design and adds component-based rendering, routing, state, and API data. The Assignment 3 practice page is available at `/assignment-3`; its implementation is in `src/Assignment3.jsx` and `src/Assignment3.css`.
+- A home page explaining the Orbit idea
+- A Discover page with student profiles
+- Search and interest filters
+- A page for creating a profile
+- Individual profile pages
+- Edit and delete profile options
+- The ability to save profiles in the browser
+- A login and account creation page
+- An About page
 
-## What I practiced
+The Discover page gets its profile data from the Orbit backend API instead of only using hard-coded information.
 
-- React components and JSX (`NavBar`, `PersonCard`, page components)
-- `useState` for the directory, loading/error state, search, filter, and saved profiles
-- `useEffect` for the API request and persisting saved profiles
-- `react-router-dom` for multiple pages and the `/people/:id` route
-- `fetch` to retrieve users from the Orbit users API
-- `POST`, `PUT`, and `DELETE` requests for profile management
-- Loading, empty, and error states when the API is slow or unavailable
+## How I built it
 
-## Run locally
+I used React components for the navigation bar, profile cards, forms, and separate pages. I used React state for things like the search box, filters, saved profiles, loading messages, and error messages.
+
+I used `react-router-dom` to move between pages without reloading the whole website. Profile pages use the profile ID in the URL so that each person can have their own page.
+
+For the API connection, the frontend uses `fetch` to request profile data and to create, edit, and delete profiles. Supabase is used for login. The user needs to log in before the Discover page requests the protected profile directory.
+
+## Main pages
+
+```text
+/              Home page
+/discover      Student directory
+/login         Supabase login and account creation
+/create        Create a profile
+/people/:id    View one profile
+/saved         Saved profiles
+/about         About the project
+```
+
+The earlier Assignment 3 practice page is still available at `/assignment-3`.
+
+## Running the frontend locally
+
+Install the packages first:
 
 ```bash
 npm install
+```
+
+Create a `.env` file in the frontend folder. It should contain values similar to:
+
+```env
+VITE_API_URL=http://localhost:3000/users
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-publishable-key
+```
+
+The publishable key is safe for the frontend. The backend secret key should never be placed in this file.
+
+Start the frontend with:
+
+```bash
 npm run dev
 ```
 
-For Assignment 5, start the separate `orbit-users-api` project first. The frontend reads its URL from `VITE_API_URL` and defaults to `http://localhost:3000/users`.
+The website normally opens at:
 
-## Assignments 5–7
+```text
+http://localhost:5173
+```
 
-The frontend work for Assignments 5–7 is kept in this repository. The app fetches profiles from the Orbit API, uses Supabase login before opening Discover, and keeps the frontend Supabase key in `.env` rather than committing it to GitHub. The backend repository contains the PostgreSQL and Supabase code used by this app.
+The backend API needs to be running separately for the directory and profile forms to work.
 
-To use the Assignment 6/7 version locally, the frontend `.env` should contain `VITE_API_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` (or the current Supabase publishable key).
+## What I learned
+
+These assignments helped me get more comfortable with React. I practiced breaking a page into components, passing information between components, handling forms, and using state to update the page when something changes.
+
+I also learned how routing works in a React app and how a frontend can communicate with a backend API. Adding Supabase login helped me understand why some API requests should only work after a user has logged in.
+
+## Challenges
+
+One challenge was connecting the frontend to the backend while keeping the API URL in an environment file. I also had to handle loading and error messages because the backend may take a moment to respond.
+
+I also had to make sure that saved profiles stayed in the browser after moving between pages. I used local storage for this because saved profiles are meant to be private to the current browser.
+
+## Assignments 3–7
+
+The frontend work for Assignments 3–7 is kept in this repository.
+
+Assignments 3 and 4 added the React interface, components, routes, and API fetching.
+
+Assignment 5 connected the profile pages and forms to the Orbit users API.
+
+Assignment 6 added Supabase login and protected profile loading.
+
+Assignment 7 was used to check the final frontend and backend integration and keep the work together in the main branches.
