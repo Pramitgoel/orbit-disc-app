@@ -433,7 +433,7 @@
 
 .assignment3-page .site-footer {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   align-items: end;
   gap: 30px;
   width: auto;
@@ -457,10 +457,6 @@
   text-align: center;
 }
 
-.assignment3-page .site-footer nav {
-  justify-content: end;
-}
-
 @media (max-width: 820px) {
   .assignment3-page .landing-hero {
     grid-template-columns: 1fr;
@@ -475,8 +471,7 @@
     grid-template-columns: 1fr;
   }
 
-  .assignment3-page .site-footer > p,
-  .assignment3-page .site-footer nav {
+  .assignment3-page .site-footer > p {
     justify-content: start;
     text-align: left;
   }

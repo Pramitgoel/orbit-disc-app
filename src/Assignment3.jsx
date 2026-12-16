@@ -107,19 +107,11 @@ function Assignment3Footer() {
         <Link className="brand footer-brand" to="/assignment-3">
           Orbit <span className="brand-mark" aria-hidden="true" />
         </Link>
-        <p>A little closer to your people.</p>
       </div>
 
       <p>
         Made for the Northwestern community
-        <br />
-        DISC · Assignment 3 · Evanston, IL
       </p>
-
-      <nav aria-label="Footer navigation">
-        <Link to="/assignment-3">Home</Link>
-        <Link to="/discover">Discover</Link>
-      </nav>
     </footer>
   )
 }
@@ -205,11 +197,6 @@ export default function Assignment3Page() {
               onSave={savePerson}
             />
 
-            <span className="orbit-star" aria-hidden="true">✳</span>
-            <span className="orbit-note">
-              <span aria-hidden="true">✳</span>
-              A coffee away from a new friend.
-            </span>
           </div>
         </section>
 
