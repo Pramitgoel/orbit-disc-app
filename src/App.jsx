@@ -2,12 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Assignment3Page from './Assignment3'
 import { supabase } from './supabaseClient'
-
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/users'
 const PROFILE_API_URL = `${API_URL}/profiles`
-
 const interestOptions = ['All', 'Music', 'Food', 'Fitness', 'Tech', 'Travel', 'Academics']
-
 const emptyProfile = {
   firstName: '',
   lastName: '',
@@ -18,18 +15,14 @@ const emptyProfile = {
   availability: '',
   profilePictureUrl: '',
 }
-
 function initialsFor(person) {
   return `${person.firstName?.[0] ?? ''}${person.lastName?.[0] ?? ''}`
 }
-
 function profileInterests(person) {
   if (Array.isArray(person.interests) && person.interests.length) return person.interests
-
   const bio = person.bio?.trim() || ''
   const match = bio.match(/(?:i like|i love|into|interested in)\s+(.+)/i)
   if (!match) return []
-
   return match[1]
     .replace(/[.!?]+$/, '')
     .split(',')
@@ -37,15 +30,12 @@ function profileInterests(person) {
     .filter(Boolean)
     .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
 }
-
 function NavBar({ session }) {
   const navigate = useNavigate()
-
   async function logout() {
     await supabase.auth.signOut()
     navigate('/login')
   }
-
   return (
     <header className="site-header">
       <Link className="brand" to="/">
@@ -63,7 +53,6 @@ function NavBar({ session }) {
     </header>
   )
 }
-
 function PersonCard({ person, saved, onToggleSave }) {
   const initials = initialsFor(person)
   const interests = profileInterests(person)
@@ -89,18 +78,15 @@ function PersonCard({ person, saved, onToggleSave }) {
     </article>
   )
 }
-
 function LoadingState() {
   return <div className="loading-state"><span className="spinner" />Waking up the Orbit server…</div>
 }
-
 function LoginPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
-
   useEffect(() => {
     let active = true
     supabase.auth.getSession().then(({ data }) => {
@@ -108,38 +94,29 @@ function LoginPage() {
     })
     return () => { active = false }
   }, [navigate])
-
   async function login(event) {
     event.preventDefault()
     setSaving(true)
     setMessage('')
-
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-
     if (error) {
       setMessage(error.message)
     } else {
       navigate('/discover')
     }
-
     setSaving(false)
   }
-
   async function makeAccount() {
     setSaving(true)
     setMessage('')
-
     const { error } = await supabase.auth.signUp({ email, password })
-
     if (error) {
       setMessage(error.message)
     } else {
       setMessage('Account created. You can now open Discover.')
     }
-
     setSaving(false)
   }
-
   return (
     <main className="form-page page-width">
       <div className="eyebrow">Orbit login</div>
@@ -163,7 +140,6 @@ function LoginPage() {
     </main>
   )
 }
-
 function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
   const [formValues, setFormValues] = useState(() => {
     if (oldPerson) {
@@ -178,33 +154,26 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         profilePictureUrl: oldPerson.profilePicture || oldPerson.profilePictureUrl || '',
       }
     }
-
     return emptyProfile
   })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
-
   function handleInputChange(event) {
     const fieldName = event.target.name
     const fieldValue = event.target.value
-
     setFormValues({
       ...formValues,
       [fieldName]: fieldValue,
     })
   }
-
   async function handleSubmit(event) {
     event.preventDefault()
-
     setSaving(true)
     setFormError('')
-
     const address = oldPerson
       ? `${API_URL}/${oldPerson.id}`
       : API_URL
     const requestMethod = oldPerson ? 'PUT' : 'POST'
-
     try {
       const response = await fetch(address, {
         method: requestMethod,
@@ -214,12 +183,10 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         },
         body: JSON.stringify(formValues),
       })
-
       if (!response.ok) {
         const responseBody = await response.json().catch(() => null)
         throw new Error(responseBody?.error || `The profile request returned ${response.status}.`)
       }
-
       const savedPerson = await response.json()
       onFinished(savedPerson)
     } catch (requestError) {
@@ -228,7 +195,6 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
       setSaving(false)
     }
   }
-
   return (
     <form className="profile-form" onSubmit={handleSubmit}>
       <div className="form-grid">
@@ -267,29 +233,23 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
           <input name="profilePictureUrl" value={formValues.profilePictureUrl} onChange={handleInputChange} placeholder="https://..." />
         </label>
       </div>
-
       <label className="wide-form-field">
         A little about you
         <textarea name="bio" value={formValues.bio} onChange={handleInputChange} rows="5" required />
       </label>
-
       {formError && <p className="form-error">{formError}</p>}
-
       <button className="button-link" type="submit" disabled={saving}>
         {saving ? 'Saving profile…' : buttonText}
       </button>
     </form>
   )
 }
-
 function CreateProfilePage({ onPersonCreated, session }) {
   const navigate = useNavigate()
-
   function finishCreating(person) {
     onPersonCreated(person)
     navigate(`/people/${person.id}`)
   }
-
   return (
     <main className="form-page page-width">
       <div className="eyebrow">Add yourself to the orbit</div>
@@ -299,14 +259,12 @@ function CreateProfilePage({ onPersonCreated, session }) {
     </main>
   )
 }
-
 function EditProfilePage({ people, onPersonUpdated, session }) {
   const { id } = useParams()
   const [person, setPerson] = useState(null)
   const [loadingProfile, setLoadingProfile] = useState(true)
   const [profileError, setProfileError] = useState('')
   const navigate = useNavigate()
-
   useEffect(() => {
     async function loadPersonForEditing() {
       try {
@@ -325,18 +283,14 @@ function EditProfilePage({ people, onPersonUpdated, session }) {
         setLoadingProfile(false)
       }
     }
-
     loadPersonForEditing()
   }, [id, people])
-
   function finishEditing(updatedPerson) {
     onPersonUpdated(updatedPerson)
     navigate(`/people/${updatedPerson.id}`)
   }
-
   if (loadingProfile) return <main className="form-page page-width"><LoadingState /></main>
   if (profileError) return <main className="form-page page-width"><div className="message-card"><strong>Could not load this profile.</strong><p>{profileError}</p></div></main>
-
   return (
     <main className="form-page page-width">
       <div className="eyebrow">Update your orbit profile</div>
@@ -345,7 +299,6 @@ function EditProfilePage({ people, onPersonUpdated, session }) {
     </main>
   )
 }
-
 function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session }) {
   const [query, setQuery] = useState('')
   const [major, setMajor] = useState('all')
@@ -363,7 +316,6 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
   const majors = [...new Set(people.map((person) => person.major).filter(Boolean))]
   const graduationYears = [...new Set(people.map((person) => person.graduationYear).filter(Boolean))]
   const availabilities = [...new Set(people.map((person) => person.availability).filter(Boolean))]
-
   return (
     <main>
       <section className="directory-section page-width">
@@ -409,7 +361,6 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
     </main>
   )
 }
-
 function LandingPage() {
   return (
     <main className="landing-page">
@@ -422,7 +373,6 @@ function LandingPage() {
           <span>✳</span> Same campus. New connections. All Wildcats welcome.
         </div>
       </section>
-
       <div className="orbit-cards" aria-label="Example Orbit profile cards">
         <img className="orbit-photo orbit-photo-one" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=80" alt="A group of college students spending time together in a library" />
         <img className="orbit-photo orbit-photo-two" src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80" alt="Rows of bookshelves inside a university library" />
@@ -451,7 +401,6 @@ function LandingPage() {
           </div>
         </div>
       </div>
-
       <section className="steps-section">
         <h2 className="steps-title" style={{ whiteSpace: 'nowrap', fontSize: 'clamp(30px, 3.4vw, 50px)' }}>A{`\u00a0`}new{`\u00a0`}connection{`\u00a0`}in{`\u00a0`}three{`\u00a0`}small{`\u00a0`}steps.</h2>
         <div className="steps-grid">
@@ -475,7 +424,6 @@ function LandingPage() {
     </main>
   )
 }
-
 function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -483,12 +431,10 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
   const [loadingProfile, setLoadingProfile] = useState(true)
   const [profileError, setProfileError] = useState('')
   const [deleting, setDeleting] = useState(false)
-
   useEffect(() => {
     async function loadOnePerson() {
       setLoadingProfile(true)
       setProfileError('')
-
       try {
         const response = await fetch(`${API_URL}/${id}`)
         if (!response.ok) throw new Error(`The profile returned ${response.status}.`)
@@ -506,16 +452,12 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
         setLoadingProfile(false)
       }
     }
-
     loadOnePerson()
   }, [id, people])
-
   async function deleteThisPerson() {
     const reallyDelete = window.confirm('Delete this profile from the shared Orbit directory?')
     if (!reallyDelete) return
-
     setDeleting(true)
-
     try {
       const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
       if (!response.ok) throw new Error(`The delete request returned ${response.status}.`)
@@ -526,7 +468,6 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
       setDeleting(false)
     }
   }
-
   if (loadingProfile && !person) return <main className="page-width profile-page"><LoadingState /></main>
   if (!person) {
     return (
@@ -538,10 +479,8 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
       </main>
     )
   }
-
   const saved = savedIds.includes(person.id)
   const interests = profileInterests(person)
-
   return (
     <main className="profile-page page-width">
       <button className="back-link" onClick={() => navigate(-1)}>← Back to discover</button>
@@ -581,7 +520,6 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
     </main>
   )
 }
-
 function SavedPage({ people, savedIds, onToggleSave }) {
   const savedPeople = people.filter((person) => savedIds.includes(person.id))
   return (
@@ -613,7 +551,6 @@ function SavedPage({ people, savedIds, onToggleSave }) {
     </main>
   )
 }
-
 function AboutPage() {
   return (
     <main className="page-width about-page">
@@ -641,7 +578,6 @@ function AboutPage() {
     </main>
   )
 }
-
 function App() {
   const location = useLocation()
   const [people, setPeople] = useState([])
@@ -650,20 +586,16 @@ function App() {
   const [session, setSession] = useState(null)
   const [authReady, setAuthReady] = useState(false)
   const [savedIds, setSavedIds] = useState(() => JSON.parse(localStorage.getItem('orbit-saved') || '[]'))
-
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setAuthReady(true)
     })
-
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
     })
-
     return () => listener.subscription.unsubscribe()
   }, [])
-
   useEffect(() => {
     let ignore = false
     async function loadPeople() {
@@ -676,7 +608,6 @@ function App() {
           setLoading(false)
           return
         }
-
         const response = await fetch(PROFILE_API_URL, {
           signal: controller.signal,
           headers: {
@@ -696,35 +627,27 @@ function App() {
     loadPeople()
     return () => { ignore = true }
   }, [session])
-
   useEffect(() => {
     localStorage.setItem('orbit-saved', JSON.stringify(savedIds))
   }, [savedIds])
-
   function toggleSave(id) {
     setSavedIds((current) => current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id])
   }
-
   function addPersonToDirectory(newPerson) {
     setPeople((currentPeople) => [...currentPeople, newPerson])
   }
-
   function replacePersonInDirectory(updatedPerson) {
     setPeople((currentPeople) => currentPeople.map((person) => {
       if (String(person.id) === String(updatedPerson.id)) {
         return updatedPerson
       }
-
       return person
     }))
   }
-
   function removePersonFromDirectory(personId) {
     setPeople((currentPeople) => currentPeople.filter((person) => String(person.id) !== String(personId)))
   }
-
   if (location.pathname === '/' || location.pathname === '/assignment-3') return <Assignment3Page />
-
   return (
     <div className="app-shell">
       <NavBar session={session} />
@@ -746,5 +669,4 @@ function App() {
     </div>
   )
 }
-
 export default App

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-
 const examplePeople = [
   {
     id: 'maya',
@@ -19,14 +18,12 @@ const examplePeople = [
     interests: ['Figma', 'Music'],
   },
 ]
-
 function Assignment3NavBar() {
   return (
     <header className="site-header">
       <Link className="brand" to="/assignment-3" aria-label="Orbit home">
         Orbit <span className="brand-mark" aria-hidden="true" />
       </Link>
-
       <nav className="main-nav" aria-label="Assignment 3 navigation">
         <Link className="active" to="/assignment-3">Home</Link>
         <Link to="/discover">Discover</Link>
@@ -34,23 +31,19 @@ function Assignment3NavBar() {
     </header>
   )
 }
-
 function ExampleProfileCard({ person, cardClass, saved, onSave }) {
   const saveLabel = saved
     ? `Remove ${person.name} from saved profiles`
     : `Save ${person.name}`
-
   function handleSaveClick() {
     onSave(person.id)
   }
-
   return (
     <article className={`orbit-card ${cardClass} assignment3-profile-card`}>
       <div className="orbit-card-top">
         <small>{person.year}</small>
         <strong>{person.initials}</strong>
       </div>
-
       <button
         className={`assignment3-save ${saved ? 'saved' : ''}`}
         onClick={handleSaveClick}
@@ -58,7 +51,6 @@ function ExampleProfileCard({ person, cardClass, saved, onSave }) {
       >
         {saved ? '★' : '☆'}
       </button>
-
       <div className="orbit-card-info">
         <b>{person.name}</b>
         <span>{person.major}</span>
@@ -71,25 +63,21 @@ function ExampleProfileCard({ person, cardClass, saved, onSave }) {
     </article>
   )
 }
-
 function StepsSection() {
   return (
     <section className="steps" id="assignment3-people" aria-labelledby="steps-title">
       <h2 id="steps-title">A new connection in three small steps.</h2>
-
       <div className="step-grid">
         <article>
           <span>01</span>
           <h3>Show a little of you.</h3>
           <p>Add your interests, major, and what you are interested in doing.</p>
         </article>
-
         <article>
           <span>02</span>
           <h3>Find your people.</h3>
           <p>Explore Wildcats who share your interests, passions, and hobbies.</p>
         </article>
-
         <article>
           <span>03</span>
           <h3>Make the first move.</h3>
@@ -99,7 +87,6 @@ function StepsSection() {
     </section>
   )
 }
-
 function Assignment3Footer() {
   return (
     <footer className="site-footer">
@@ -108,35 +95,28 @@ function Assignment3Footer() {
           Orbit <span className="brand-mark" aria-hidden="true" />
         </Link>
       </div>
-
       <p>
         Made for the Northwestern community
       </p>
     </footer>
   )
 }
-
 export default function Assignment3Page() {
   const [savedPeople, setSavedPeople] = useState(() => {
     const oldSavedPeople = localStorage.getItem('orbit-assignment-3-saved')
-
     if (oldSavedPeople) {
       return JSON.parse(oldSavedPeople)
     }
-
     return []
   })
-
   useEffect(() => {
     localStorage.setItem(
       'orbit-assignment-3-saved',
       JSON.stringify(savedPeople),
     )
   }, [savedPeople])
-
   function savePerson(personId) {
     const alreadySaved = savedPeople.includes(personId)
-
     if (alreadySaved) {
       const peopleAfterRemovingOne = savedPeople.filter((id) => id !== personId)
       setSavedPeople(peopleAfterRemovingOne)
@@ -145,11 +125,9 @@ export default function Assignment3Page() {
       setSavedPeople(peopleAfterAddingOne)
     }
   }
-
   return (
     <div className="assignment3-page landing-page" id="assignment3-home">
       <Assignment3NavBar />
-
       <main>
         <section className="landing-hero" aria-labelledby="assignment3-title">
           <div className="landing-copy">
@@ -164,7 +142,6 @@ export default function Assignment3Page() {
               Find your people
             </Link>
           </div>
-
           <div className="orbit-cards" aria-label="Example Orbit profile cards">
             <img
               className="orbit-photo orbit-photo-one"
@@ -176,10 +153,8 @@ export default function Assignment3Page() {
               src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80"
               alt="Rows of bookshelves inside a university library"
             />
-
             <div className="orbit-ring orbit-ring-one" aria-hidden="true" />
             <div className="orbit-ring orbit-ring-two" aria-hidden="true" />
-
             <ExampleProfileCard
               person={examplePeople[0]}
               cardClass="orbit-card-one"
@@ -192,13 +167,10 @@ export default function Assignment3Page() {
               saved={savedPeople.includes(examplePeople[1].id)}
               onSave={savePerson}
             />
-
           </div>
         </section>
-
         <StepsSection />
       </main>
-
       <Assignment3Footer />
     </div>
   )

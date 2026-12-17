@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@500;600&display=swap');
-
 :root { font-family: 'DM Sans', sans-serif; color: #302044; background: #fbfaf7; font-synthesis: none; --ink: #302044; --muted: #7b7880; --line: #e3e0e2; --paper: #fbfaf7; --peach: #e9a091; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: var(--paper); }
@@ -111,7 +110,6 @@ a { color: inherit; text-decoration: none; }
 .not-found h1 { margin: 20px 0 30px; color: var(--ink); font-size: 60px; font-weight: 500; }
 .site-footer { width: min(1080px, calc(100% - 80px)); margin: auto auto 0; padding: 22px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: #9a959c; font-size: 10px; }
 @media (max-width: 760px) { .nav-shell { height: 76px; padding: 0 20px; } .brand { font-size: 24px; } .brand-mark { font-size: 30px; } .nav-links { gap: 12px; margin-right: 0; font-size: 10px; } .avatar-button { display: none; } .page-width { width: calc(100% - 36px); } .landing-copy { width: 100%; padding: 75px 30px 150px; } .landing-copy h1 { font-size: 54px; } .landing-decoration { right: -55%; top: 345px; width: 100%; height: 300px; } .landing-card { width: 225px; height: 300px; } .landing-card b { margin-top: 40px; font-size: 90px; } .landing-card strong { margin-top: 12px; } .directory-section { padding-top: 55px; } .directory-title, .saved-page h1 { font-size: 54px; } .people-grid { grid-template-columns: 1fr; } .profile-layout { grid-template-columns: 1fr; gap: 42px; } .profile-image-panel { height: 390px; } .profile-copy h1 { font-size: 56px; } .about-grid { grid-template-columns: 1fr; gap: 20px; } .site-footer { width: calc(100% - 36px); flex-direction: column; gap: 8px; } }
-
 /* Assignment 2 visual language: the React page keeps the same cards, colors, and orbit graphic. */
 .brand-mark { position: relative; width: 25px; height: 25px; border: 2px solid var(--peach); border-radius: 50%; font-size: 0; transform: rotate(-24deg); }
 .brand-mark::before { position: absolute; top: 50%; left: -4px; width: 29px; height: 9px; border: 2px solid var(--peach); border-radius: 50%; content: ''; transform: translateY(-50%); }
@@ -143,15 +141,12 @@ a { color: inherit; text-decoration: none; }
 .steps-grid h2 { margin: 18px 0 8px; color: var(--ink); font-size: 20px; letter-spacing: -.04em; }
 .steps-grid p { color: var(--muted); font-size: 13px; line-height: 1.65; }
 @media (max-width: 760px) { .orbit-cards { top: 330px; right: -245px; transform: scale(.78); transform-origin: top left; } .landing-copy { padding-bottom: 430px; } .steps-section { width: calc(100% - 36px); } .steps-grid { grid-template-columns: 1fr; gap: 16px; } }
-
 .create-profile-link {
   margin-bottom: 28px;
 }
-
 .form-page {
   padding: 70px 0 100px;
 }
-
 .form-page h1 {
   margin: 20px 0 12px;
   color: var(--ink);
@@ -159,7 +154,6 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
   letter-spacing: -.07em;
 }
-
 .profile-form {
   max-width: 760px;
   margin-top: 38px;
@@ -168,13 +162,11 @@ a { color: inherit; text-decoration: none; }
   border-radius: 18px;
   background: #fff;
 }
-
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
-
 .profile-form label {
   display: flex;
   flex-direction: column;
@@ -183,7 +175,6 @@ a { color: inherit; text-decoration: none; }
   font-size: 13px;
   font-weight: 700;
 }
-
 .profile-form input,
 .profile-form textarea {
   width: 100%;
@@ -195,38 +186,31 @@ a { color: inherit; text-decoration: none; }
   font-size: 14px;
   font-weight: 400;
 }
-
 .profile-form textarea {
   min-height: 120px;
   resize: vertical;
 }
-
 .profile-form > .button-link {
   margin-top: 18px;
 }
-
 .wide-form-field {
   margin-top: 22px;
 }
-
 .profile-form .button-link:disabled {
   cursor: wait;
   opacity: .6;
 }
-
 .form-error {
   margin: 18px 0;
   color: #a34f4f;
   font-size: 13px;
 }
-
 .profile-management {
   display: flex;
   align-items: center;
   gap: 18px;
   margin-top: 18px;
 }
-
 .delete-link {
   border: 0;
   padding: 0;
@@ -236,17 +220,14 @@ a { color: inherit; text-decoration: none; }
   font-size: 12px;
   font-weight: 700;
 }
-
 .delete-link:disabled {
   cursor: wait;
   opacity: .6;
 }
-
 @media (max-width: 760px) {
   .form-grid {
     grid-template-columns: 1fr;
   }
-
   .profile-form {
     padding: 22px;
   }
