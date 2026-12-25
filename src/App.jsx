@@ -583,7 +583,6 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
           <div className="eyebrow">A new face in your orbit</div>
           <h1>{person.firstName} {person.lastName}</h1>
           <p className="profile-subtitle">{person.major} · Class of {person.graduationYear}</p>
-          <p className="profile-bio">{person.bio}</p>
           <div className="profile-actions">
             <a className="button-link" href={`mailto:${person.email}`}>◌ &nbsp; Let’s connect</a>
       <button className={`button-link button-quiet ${saved ? 'button-saved' : ''}`} onClick={() => onToggleSave(person.id)}><BookmarkIcon filled={saved} /> {saved ? 'Saved' : 'Save profile'}</button>
@@ -600,12 +599,10 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
         </div>
       </div>
       {profileError && <p className="form-error">{profileError}</p>}
-      <h2 className="down-heading">I’m down for...</h2>
-      {person.availability ? (
-        <div className="interest-tags"><span>{person.availability}</span></div>
-      ) : (
-        <p className="page-intro">No availability added yet.</p>
-      )}
+      <section className="profile-bio-section">
+        <h2>About me</h2>
+        <p>{person.bio || 'No bio added yet.'}</p>
+      </section>
     </main>
   )
 }
