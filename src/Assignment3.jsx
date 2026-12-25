@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase } from './supabaseClient'
 const examplePeople = [
   {
     id: 'maya',
@@ -18,7 +19,12 @@ const examplePeople = [
     interests: ['Figma', 'Music'],
   },
 ]
-function Assignment3NavBar() {
+function Assignment3NavBar({ session }) {
+  const navigate = useNavigate()
+  async function logout() {
+    await supabase.auth.signOut()
+    navigate('/login')
+  }
   return (
     <header className="site-header">
       <Link className="brand" to="/assignment-3" aria-label="Orbit home">
@@ -27,6 +33,11 @@ function Assignment3NavBar() {
       <nav className="main-nav" aria-label="Assignment 3 navigation">
         <Link className="active" to="/assignment-3">Home</Link>
         <Link to="/discover">Discover</Link>
+        {session ? (
+          <button className="assignment3-auth-link" type="button" onClick={logout}>Log out</button>
+        ) : (
+          <Link to="/login">Log in</Link>
+        )}
       </nav>
     </header>
   )
@@ -101,7 +112,7 @@ function Assignment3Footer() {
     </footer>
   )
 }
-export default function Assignment3Page() {
+export default function Assignment3Page({ session }) {
   const [savedPeople, setSavedPeople] = useState(() => {
     const oldSavedPeople = localStorage.getItem('orbit-assignment-3-saved')
     if (oldSavedPeople) {
@@ -127,7 +138,7 @@ export default function Assignment3Page() {
   }
   return (
     <div className="assignment3-page landing-page" id="assignment3-home">
-      <Assignment3NavBar />
+      <Assignment3NavBar session={session} />
       <main>
         <section className="landing-hero" aria-labelledby="assignment3-title">
           <div className="landing-copy">

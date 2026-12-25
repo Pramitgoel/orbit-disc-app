@@ -85,6 +85,20 @@
   background: var(--assignment-light-purple);
   font-weight: 700;
 }
+.assignment3-auth-link {
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--assignment-purple);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.assignment3-auth-link:hover {
+  background: var(--assignment-light-purple);
+  font-weight: 700;
+}
 .assignment3-page .landing-hero {
   display: grid;
   grid-template-columns: 1fr 1fr;

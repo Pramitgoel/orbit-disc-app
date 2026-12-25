@@ -107,6 +107,10 @@ function LoginPage() {
     setSaving(false)
   }
   async function makeAccount() {
+    if (!email.trim() || password.length < 6) {
+      setMessage('Enter a valid email and a password with at least 6 characters.')
+      return
+    }
     setSaving(true)
     setMessage('')
     const { error } = await supabase.auth.signUp({ email, password })
@@ -244,8 +248,22 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
     </form>
   )
 }
-function CreateProfilePage({ onPersonCreated, session }) {
+function CreateProfilePage({ onPersonCreated, session, authReady }) {
   const navigate = useNavigate()
+  if (!authReady) return <main className="form-page page-width"><LoadingState /></main>
+  if (!session) {
+    return (
+      <main className="form-page page-width">
+        <div className="eyebrow">Login required</div>
+        <h1>Log in before creating a profile.</h1>
+        <p className="page-intro">Create a small account first so you can add and manage your Orbit profile.</p>
+        <div className="message-card profile-access-card">
+          <strong>Your profile will be saved to the shared directory after you log in.</strong>
+          <p><Link className="text-link" to="/login">Log in to continue →</Link></p>
+        </div>
+      </main>
+    )
+  }
   function finishCreating(person) {
     onPersonCreated(person)
     navigate(`/people/${person.id}`)
@@ -647,7 +665,7 @@ function App() {
   function removePersonFromDirectory(personId) {
     setPeople((currentPeople) => currentPeople.filter((person) => String(person.id) !== String(personId)))
   }
-  if (location.pathname === '/' || location.pathname === '/assignment-3') return <Assignment3Page />
+  if (location.pathname === '/' || location.pathname === '/assignment-3') return <Assignment3Page session={session} />
   return (
     <div className="app-shell">
       <NavBar session={session} />
@@ -655,7 +673,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={authReady && session ? <Navigate to="/discover" replace /> : <LoginPage />} />
         <Route path="/discover" element={<DiscoverPage people={people} loading={!authReady || loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
-        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} />} />
+        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} authReady={authReady} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
         <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} session={session} />} />
         <Route path="/saved" element={<SavedPage people={people} savedIds={savedIds} onToggleSave={toggleSave} />} />
