@@ -374,7 +374,7 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
             ))}
           </div>
         </>}
-        {!loading && !error && filteredPeople.length === 0 && <div className="empty-state"><span>◌</span><h3>No one in that orbit yet.</h3><p>Try a different search or major.</p></div>}
+        {!loading && !error && filteredPeople.length === 0 && <div className="empty-state"><span>◌</span><h3>{people.length === 0 ? 'No profiles are available yet.' : 'No one in that orbit yet.'}</h3><p>{people.length === 0 ? 'Create a profile to be the first person here.' : 'Try a different search or major.'}</p></div>}
       </section>
     </main>
   )
@@ -616,7 +616,7 @@ function App() {
   }, [])
   useEffect(() => {
     let ignore = false
-    async function loadPeople() {
+    async function loadPeople(attempt = 0) {
       const controller = new AbortController()
       const timeoutId = window.setTimeout(() => controller.abort(), 30000)
       try {
@@ -634,7 +634,13 @@ function App() {
         })
         if (!response.ok) throw new Error(`The directory returned ${response.status}.`)
         const data = await response.json()
-        if (!ignore && Array.isArray(data) && data.length) setPeople(data)
+        if (!ignore && Array.isArray(data)) {
+          if (data.length === 0 && attempt === 0) {
+            await new Promise((resolve) => window.setTimeout(resolve, 1200))
+            if (!ignore) return loadPeople(1)
+          }
+          setPeople(data)
+        }
       } catch (requestError) {
         if (!ignore) setError(requestError.name === 'AbortError' ? 'The directory took too long to wake up.' : requestError.message)
       } finally {
