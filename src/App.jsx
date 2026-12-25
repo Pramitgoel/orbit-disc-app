@@ -5,6 +5,21 @@ import { supabase } from './supabaseClient'
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/users'
 const PROFILE_API_URL = `${API_URL}/profiles`
 const interestOptions = ['All', 'Music', 'Food', 'Fitness', 'Tech', 'Travel', 'Academics']
+const interestChoices = [
+  'Playlists', 'Concerts', 'Guitar', 'Piano', 'Music production',
+  'Coffee', 'Cooking', 'Baking', 'Restaurants', 'Brunch',
+  'Gym', 'Running', 'Sports', 'Volleyball', 'Yoga', 'Hiking',
+  'Coding', 'Technology', 'Side projects',
+  'Travel', 'Exploring Chicago', 'Study groups', 'Research', 'Volunteering',
+]
+const interestCategoryMap = {
+  Music: ['Playlists', 'Concerts', 'Guitar', 'Piano', 'Music production'],
+  Food: ['Coffee', 'Cooking', 'Baking', 'Restaurants', 'Brunch'],
+  Fitness: ['Gym', 'Running', 'Sports', 'Volleyball', 'Yoga', 'Hiking'],
+  Tech: ['Coding', 'Technology', 'Side projects'],
+  Travel: ['Travel', 'Exploring Chicago'],
+  Academics: ['Study groups', 'Research'],
+}
 const emptyProfile = {
   firstName: '',
   lastName: '',
@@ -14,21 +29,41 @@ const emptyProfile = {
   graduationYear: '',
   availability: '',
   profilePictureUrl: '',
+  interests: [],
 }
 function initialsFor(person) {
   return `${person.firstName?.[0] ?? ''}${person.lastName?.[0] ?? ''}`
 }
 function profileInterests(person) {
-  if (Array.isArray(person.interests) && person.interests.length) return person.interests
   const bio = person.bio?.trim() || ''
+  const savedInterests = Array.isArray(person.interests) ? person.interests : []
   const match = bio.match(/(?:i like|i love|into|interested in)\s+(.+)/i)
-  if (!match) return []
-  return match[1]
-    .replace(/[.!?]+$/, '')
-    .split(',')
-    .map((interest) => interest.trim())
-    .filter(Boolean)
-    .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
+  const writtenInterests = savedInterests.length
+    ? savedInterests
+    : match
+    ? match[1]
+      .replace(/[.!?]+$/, '')
+      .split(',')
+      .map((interest) => interest.trim())
+      .filter(Boolean)
+      .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
+      : []
+  const keywordGroups = {
+    Music: ['music', 'playlist', 'guitar', 'song', 'concert', 'piano'],
+    Food: ['coffee', 'cafe', 'café', 'food', 'bakery', 'baking', 'cook', 'cooking', 'restaurant', 'brunch'],
+    Fitness: ['gym', 'workout', 'fitness', 'running', 'runner', 'volleyball', 'soccer', 'basketball', 'tennis', 'sports', 'lifting', 'yoga'],
+    Tech: ['coding', 'code', 'computer', 'programming', 'tech', 'side project'],
+    Travel: ['travel', 'trip', 'abroad', 'backpacking', 'vacation'],
+    Academics: ['study', 'research', 'academics', 'class', 'data science', 'economics', 'psychology', 'computer science'],
+  }
+  const lowerBio = bio.toLowerCase()
+  const detectedInterests = Object.entries(keywordGroups)
+    .filter(([, keywords]) => keywords.some((keyword) => lowerBio.includes(keyword)))
+    .map(([category]) => category)
+  const selectedCategories = Object.entries(interestCategoryMap)
+    .filter(([, choices]) => writtenInterests.some((interest) => choices.includes(interest)))
+    .map(([category]) => category)
+  return [...new Set([...writtenInterests, ...selectedCategories, ...detectedInterests])]
 }
 function profileMajors(person) {
   return (person.major || '')
@@ -158,6 +193,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         graduationYear: oldPerson.graduationYear || '',
         availability: oldPerson.availability || '',
         profilePictureUrl: oldPerson.profilePicture || oldPerson.profilePictureUrl || '',
+        interests: Array.isArray(oldPerson.interests) ? oldPerson.interests : [],
       }
     }
     return { ...emptyProfile, email: session?.user?.email || '' }
@@ -171,6 +207,14 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
       ...formValues,
       [fieldName]: fieldValue,
     })
+  }
+  function toggleInterest(interest) {
+    setFormValues((current) => ({
+      ...current,
+      interests: current.interests.includes(interest)
+        ? current.interests.filter((item) => item !== interest)
+        : [...current.interests, interest],
+    }))
   }
   async function handleSubmit(event) {
     event.preventDefault()
@@ -243,6 +287,18 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         A little about you
         <textarea name="bio" value={formValues.bio} onChange={handleInputChange} rows="5" required />
       </label>
+      <fieldset className="wide-form-field interest-picker">
+        <legend>Interests</legend>
+        <p>Choose a few so people can find you through the filters.</p>
+        <div className="interest-choice-grid">
+          {interestChoices.map((interest) => (
+            <label key={interest} className={`interest-choice ${formValues.interests.includes(interest) ? 'selected' : ''}`}>
+              <input type="checkbox" checked={formValues.interests.includes(interest)} onChange={() => toggleInterest(interest)} />
+              <span>{interest}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {formError && <p className="form-error">{formError}</p>}
       <button className="button-link" type="submit" disabled={saving}>
         {saving ? 'Saving profile…' : buttonText}
