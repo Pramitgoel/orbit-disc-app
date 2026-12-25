@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from './supabaseClient'
+import { Link } from 'react-router-dom'
 const examplePeople = [
   {
     id: 'maya',
@@ -20,11 +19,6 @@ const examplePeople = [
   },
 ]
 function Assignment3NavBar({ session }) {
-  const navigate = useNavigate()
-  async function logout() {
-    await supabase.auth.signOut()
-    navigate('/login')
-  }
   return (
     <header className="site-header">
       <Link className="brand" to="/assignment-3" aria-label="Orbit home">
@@ -33,11 +27,7 @@ function Assignment3NavBar({ session }) {
       <nav className="main-nav" aria-label="Assignment 3 navigation">
         <Link className="active" to="/assignment-3">Home</Link>
         <Link to="/discover">Discover</Link>
-        {session ? (
-          <button className="assignment3-auth-link" type="button" onClick={logout}>Log out</button>
-        ) : (
-          <Link to="/login">Log in</Link>
-        )}
+        <Link to="/account">Account</Link>
       </nav>
     </header>
   )
