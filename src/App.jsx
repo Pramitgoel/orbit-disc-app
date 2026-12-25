@@ -53,6 +53,9 @@ function NavBar({ session }) {
     </header>
   )
 }
+function BookmarkIcon({ filled = false }) {
+  return <svg className="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+}
 function PersonCard({ person, saved, onToggleSave }) {
   const initials = initialsFor(person)
   const interests = profileInterests(person)
@@ -62,7 +65,7 @@ function PersonCard({ person, saved, onToggleSave }) {
         <span className="class-pill">Class of {person.graduationYear}</span>
         <span className="cover-initials">{initials}</span>
         <button className={`save-button ${saved ? 'is-saved' : ''}`} onClick={() => onToggleSave(person.id)} aria-label={saved ? 'Remove from saved' : 'Save profile'}>
-          {saved ? '▣' : '▱'}
+          <BookmarkIcon filled={saved} />
         </button>
         <span className="availability"><i />{person.availability || 'Free after class'}</span>
       </div>
@@ -515,7 +518,7 @@ function ProfilePage({ people, savedIds, onToggleSave, onPersonDeleted }) {
           <p className="profile-bio">{person.bio}</p>
           <div className="profile-actions">
             <a className="button-link" href={`mailto:${person.email}`}>◌ &nbsp; Let’s connect</a>
-            <button className={`button-link button-quiet ${saved ? 'button-saved' : ''}`} onClick={() => onToggleSave(person.id)}>{saved ? '▣ Saved' : '▱ Save profile'}</button>
+      <button className={`button-link button-quiet ${saved ? 'button-saved' : ''}`} onClick={() => onToggleSave(person.id)}><BookmarkIcon filled={saved} /> {saved ? 'Saved' : 'Save profile'}</button>
           </div>
           <div className="profile-management">
             <Link className="text-link" to={`/people/${person.id}/edit`}>Edit profile</Link>
