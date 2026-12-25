@@ -31,11 +31,6 @@ function profileInterests(person) {
     .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
 }
 function NavBar({ session }) {
-  const navigate = useNavigate()
-  async function logout() {
-    await supabase.auth.signOut()
-    navigate('/login')
-  }
   return (
     <header className="site-header">
       <Link className="brand" to="/">
@@ -44,11 +39,7 @@ function NavBar({ session }) {
       <nav className="main-nav" aria-label="Primary navigation">
         <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>Home</NavLink>
         <NavLink to="/discover" className={({ isActive }) => isActive ? 'active' : ''}>Discover</NavLink>
-        {session ? (
-          <button className="nav-button" type="button" onClick={logout}>Log out</button>
-        ) : (
-          <NavLink to="/login" className={({ isActive }) => isActive ? 'active' : ''}>Log in</NavLink>
-        )}
+        <NavLink to="/account" className={({ isActive }) => isActive ? 'active' : ''}>Account</NavLink>
       </nav>
     </header>
   )
@@ -614,6 +605,52 @@ function AboutPage() {
     </main>
   )
 }
+function AccountPage({ session, authReady, people }) {
+  const navigate = useNavigate()
+  if (!authReady) return <main className="page-width account-page"><div className="loading-state"><span className="spinner" />Loading your account…</div></main>
+  if (!session) {
+    return (
+      <main className="page-width account-page">
+        <div className="eyebrow">Your Orbit account</div>
+        <h1>Your account, all in one place.</h1>
+        <p className="page-intro">Log in to manage your account and profile.</p>
+        <Link className="button-link" to="/login">Log in</Link>
+      </main>
+    )
+  }
+  const profile = people.find((person) => person.authUserId === session.user.id || person.email === session.user.email)
+  async function logout() {
+    await supabase.auth.signOut()
+    navigate('/login')
+  }
+  return (
+    <main className="page-width account-page">
+      <div className="eyebrow">Your Orbit account</div>
+      <h1>Welcome back.</h1>
+      <section className="account-card" aria-label="Account details">
+        <div className="account-avatar">{session.user.email?.[0]?.toUpperCase() || 'O'}</div>
+        <div className="account-details">
+          <span className="account-label">Signed in as</span>
+          <strong>{session.user.email}</strong>
+          <span className="account-status"><i />Account active</span>
+        </div>
+      </section>
+      <section className="account-card account-profile-card">
+        <div>
+          <span className="account-label">Your profile</span>
+          <h2>{profile ? `${profile.firstName} ${profile.lastName}` : 'No profile yet'}</h2>
+          <p>{profile ? profile.major || 'Northwestern student' : 'Create one profile to join the Orbit directory.'}</p>
+        </div>
+        {profile ? (
+          <Link className="button-link account-action" to={`/people/${profile.id}`}>View profile</Link>
+        ) : (
+          <Link className="button-link account-action" to="/create">Create profile</Link>
+        )}
+      </section>
+      <button className="account-logout" type="button" onClick={logout}>Log out</button>
+    </main>
+  )
+}
 function App() {
   const location = useLocation()
   const [people, setPeople] = useState([])
@@ -696,6 +733,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={authReady && session ? <Navigate to="/discover" replace /> : <LoginPage />} />
+        <Route path="/account" element={<AccountPage session={session} authReady={authReady} people={people} />} />
         <Route path="/discover" element={<DiscoverPage people={people} loading={!authReady || loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
         <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} authReady={authReady} people={people} peopleLoading={!authReady || loading} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
