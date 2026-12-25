@@ -116,11 +116,13 @@ function LoginPage() {
     }
     setSaving(true)
     setMessage('')
-    const { error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await supabase.auth.signUp({ email, password })
     if (error) {
       setMessage(error.message)
+    } else if (data.session) {
+      navigate('/create')
     } else {
-      setMessage('Account created. You can now open Discover.')
+      setMessage('Account created. Log in to create your profile.')
     }
     setSaving(false)
   }
@@ -161,7 +163,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         profilePictureUrl: oldPerson.profilePicture || oldPerson.profilePictureUrl || '',
       }
     }
-    return emptyProfile
+    return { ...emptyProfile, email: session?.user?.email || '' }
   })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
@@ -215,7 +217,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         </label>
         <label>
           Email
-          <input type="email" name="email" value={formValues.email} onChange={handleInputChange} required />
+          <input type="email" name="email" value={formValues.email} onChange={handleInputChange} readOnly={!oldPerson && Boolean(session)} required />
         </label>
         <label>
           Major
@@ -251,7 +253,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
     </form>
   )
 }
-function CreateProfilePage({ onPersonCreated, session, authReady }) {
+function CreateProfilePage({ onPersonCreated, session, authReady, people, peopleLoading }) {
   const navigate = useNavigate()
   if (!authReady) return <main className="form-page page-width"><LoadingState /></main>
   if (!session) {
@@ -264,6 +266,18 @@ function CreateProfilePage({ onPersonCreated, session, authReady }) {
           <strong>Your profile will be saved to the shared directory after you log in.</strong>
           <p><Link className="text-link" to="/login">Log in to continue →</Link></p>
         </div>
+      </main>
+    )
+  }
+  if (peopleLoading) return <main className="form-page page-width"><LoadingState /></main>
+  const existingProfile = people.find((person) => person.authUserId === session.user.id || person.email === session.user.email)
+  if (existingProfile) {
+    return (
+      <main className="form-page page-width">
+        <div className="eyebrow">Your orbit profile</div>
+        <h1>You already have a profile.</h1>
+        <p className="page-intro">Each account can have one Orbit profile. Update your existing profile instead.</p>
+        <Link className="button-link" to={`/people/${existingProfile.id}`}>View your profile</Link>
       </main>
     )
   }
@@ -337,13 +351,14 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
   const majors = [...new Set(people.map((person) => person.major).filter(Boolean))]
   const graduationYears = [...new Set(people.map((person) => person.graduationYear).filter(Boolean))]
   const availabilities = [...new Set(people.map((person) => person.availability).filter(Boolean))]
+  const existingProfile = session && people.find((person) => person.authUserId === session.user.id || person.email === session.user.email)
   return (
     <main>
       <section className="directory-section page-width">
         <div className="eyebrow">A campus full of possibilities</div>
         <h1 className="directory-title">People worth meeting.</h1>
         <p className="directory-subtitle">A shared interest is a pretty good place to start looking for people.</p>
-        <Link className="button-link create-profile-link" to="/create">Create a profile</Link>
+        {!existingProfile && <Link className="button-link create-profile-link" to="/create">Create a profile</Link>}
         <div className="filters">
           <label className="search-box"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, interest, or activity..." /></label>
           <div className="interest-filter">{interestOptions.map((item) => <button key={item} className={interest === item ? 'selected' : ''} onClick={() => setInterest(item)}>{item}</button>)}</div>
@@ -682,7 +697,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={authReady && session ? <Navigate to="/discover" replace /> : <LoginPage />} />
         <Route path="/discover" element={<DiscoverPage people={people} loading={!authReady || loading} error={error} savedIds={savedIds} onToggleSave={toggleSave} session={session} />} />
-        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} authReady={authReady} />} />
+        <Route path="/create" element={<CreateProfilePage onPersonCreated={addPersonToDirectory} session={session} authReady={authReady} people={people} peopleLoading={!authReady || loading} />} />
         <Route path="/people/:id" element={<ProfilePage people={people} savedIds={savedIds} onToggleSave={toggleSave} onPersonDeleted={removePersonFromDirectory} />} />
         <Route path="/people/:id/edit" element={<EditProfilePage people={people} onPersonUpdated={replacePersonInDirectory} session={session} />} />
         <Route path="/saved" element={<SavedPage people={people} savedIds={savedIds} onToggleSave={toggleSave} />} />
