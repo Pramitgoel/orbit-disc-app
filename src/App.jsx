@@ -618,7 +618,7 @@ function App() {
     let ignore = false
     async function loadPeople() {
       const controller = new AbortController()
-      const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+      const timeoutId = window.setTimeout(() => controller.abort(), 30000)
       try {
         setError('')
         if (!session) {
