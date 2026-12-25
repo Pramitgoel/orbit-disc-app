@@ -30,6 +30,12 @@ function profileInterests(person) {
     .filter(Boolean)
     .map((interest) => interest.charAt(0).toUpperCase() + interest.slice(1))
 }
+function profileMajors(person) {
+  return (person.major || '')
+    .split(/\s*(?:\+|&|\band\b)\s*/i)
+    .map((major) => major.trim())
+    .filter(Boolean)
+}
 function NavBar({ session }) {
   return (
     <header className="site-header">
@@ -64,7 +70,7 @@ function PersonCard({ person, saved, onToggleSave }) {
         <div className="person-name-row">
           <h3>{person.firstName} {person.lastName}</h3>
         </div>
-        <p className="person-major">{person.major || 'Northwestern student'}</p>
+        <p className="person-major">{profileMajors(person).join(', ') || 'Northwestern student'}</p>
         <p className="person-bio">{person.bio || 'Still figuring out what to put here — say hi anyway.'}</p>
         <div className="interest-tags">{interests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}</div>
         <Link className="text-link" to={`/people/${person.id}`}>View profile <span>↗</span></Link>
@@ -334,12 +340,12 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
   const filteredPeople = useMemo(() => people.filter((person) => {
     const searchText = `${person.firstName} ${person.lastName} ${person.major} ${person.bio}`.toLowerCase()
     return searchText.includes(query.toLowerCase())
-      && (major === 'all' || person.major === major)
+      && (major === 'all' || profileMajors(person).includes(major))
       && (graduationYear === 'all' || person.graduationYear === graduationYear)
       && (availability === 'all' || person.availability === availability)
       && (interest === 'All' || profileInterests(person).includes(interest))
   }), [people, query, major, graduationYear, availability, interest])
-  const majors = [...new Set(people.map((person) => person.major).filter(Boolean))]
+  const majors = [...new Set(people.flatMap(profileMajors))].sort((a, b) => a.localeCompare(b))
   const graduationYears = [...new Set(people.map((person) => person.graduationYear).filter(Boolean))]
   const availabilities = [...new Set(people.map((person) => person.availability).filter(Boolean))]
   const existingProfile = session && people.find((person) => person.authUserId === session.user.id || person.email === session.user.email)
