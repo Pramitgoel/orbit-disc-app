@@ -361,7 +361,7 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
         </div>
         {loading ? <LoadingState /> : null}
         {!loading && error && <div className="message-card"><strong>The directory could not be loaded.</strong><p>{error}</p>{!session && <Link className="text-link" to="/login">Log in to continue →</Link>}</div>}
-        {!loading && <>
+        {!loading && !error && <>
           <div className="results-label">{filteredPeople.length} people to get to know</div>
           <div className="people-grid">
             {filteredPeople.map((person) => (
@@ -374,7 +374,7 @@ function DiscoverPage({ people, loading, error, savedIds, onToggleSave, session 
             ))}
           </div>
         </>}
-        {!loading && filteredPeople.length === 0 && <div className="empty-state"><span>◌</span><h3>No one in that orbit yet.</h3><p>Try a different search or major.</p></div>}
+        {!loading && !error && filteredPeople.length === 0 && <div className="empty-state"><span>◌</span><h3>No one in that orbit yet.</h3><p>Try a different search or major.</p></div>}
       </section>
     </main>
   )
