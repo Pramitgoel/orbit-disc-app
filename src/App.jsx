@@ -300,7 +300,7 @@ function ProfileForm({ oldPerson, buttonText, onFinished, session }) {
         </div>
       </fieldset>
       {formError && <p className="form-error">{formError}</p>}
-      <button className="button-link" type="submit" disabled={saving}>
+      <button className={`button-link ${buttonText === 'Save changes' ? 'save-changes-button' : ''}`} type="submit" disabled={saving}>
         {saving ? 'Saving profile…' : buttonText}
       </button>
     </form>
